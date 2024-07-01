@@ -6,18 +6,34 @@
 //
 
 import SwiftUI
+import PhotosUI
 
 struct ProfileView: View {
+    
+    @StateObject var viewModel: ProfilePicUpload = ProfilePicUpload()
+    let user: User
+    
     var body: some View {
         VStack{
             //profile pic and name
             VStack {
-                Image(systemName: "person.circle.fill")
-                    .resizable()
-                    .frame(width: 80, height: 80)
-                    .foregroundColor(Color(.systemBlue))
+                PhotosPicker(selection: $viewModel.selectedItem) {
+                    if let profilePic = viewModel.profileImage {
+                        profilePic
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 80, height: 80)
+                            .clipShape(Circle())
+                    } else {
+                        Image(user.profileImageUrl ?? "")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 80, height: 80)
+                            .clipShape(/*@START_MENU_TOKEN@*/Circle()/*@END_MENU_TOKEN@*/)
+                    }
+                }
                 
-                Text("Mrinmoy Borah")
+                Text(user.fullName)
                     .font(.title2)
                     .fontWeight(.semibold)
             }
@@ -63,5 +79,5 @@ struct ProfileView: View {
 }
 
 #Preview {
-    ProfileView()
+    ProfileView(user: User.MOCK_USER)
 }

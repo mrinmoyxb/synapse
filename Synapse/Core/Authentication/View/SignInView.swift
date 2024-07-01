@@ -12,6 +12,8 @@ struct SignInView: View {
     @State private var email: String = ""
     @State private var password: String = ""
     @State private var fullName: String = ""
+    @Environment (\.dismiss) var dismiss
+    
     var body: some View {
         VStack{
             
@@ -67,7 +69,7 @@ struct SignInView: View {
             
             // sign in
             Button{
-                
+                dismiss()
             }label:{
                 HStack(spacing: 3){
                     Text("Already have an account?")

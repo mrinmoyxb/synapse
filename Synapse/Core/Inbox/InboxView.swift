@@ -8,11 +8,34 @@
 import SwiftUI
 
 struct InboxView: View {
+    
+    @State private var showNewMessageView: Bool = false
+    
     var body: some View {
         NavigationStack{
+            
             ScrollView{
+                // active users
+                ActiveNow()
                 
-            }.toolbar{
+                // messages
+                List{
+                    ForEach(0...5, id: \.self){message in
+                        InboxRowView()
+                    }
+                }
+                .listStyle(PlainListStyle())
+                .frame(height: UIScreen.main.bounds.height - 129)
+                
+            }
+            //new message screen
+            .fullScreenCover(isPresented: $showNewMessageView, content: {
+                NewMessageView()
+            })
+            
+            
+            .toolbar{
+                // navigation bar
                 ToolbarItem(placement: .navigationBarLeading){
                     HStack{
                         Image(systemName: "person.circle.fill")
@@ -25,7 +48,7 @@ struct InboxView: View {
                 
                 ToolbarItem(placement: .navigationBarTrailing){
                     Button{
-                        print("Done")
+                        showNewMessageView.toggle()
                     }label:{
                         Image(systemName: "square.and.pencil.circle.fill")
                             .resizable()

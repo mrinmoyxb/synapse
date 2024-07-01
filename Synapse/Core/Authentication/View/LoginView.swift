@@ -14,14 +14,28 @@ struct LoginView: View {
     var body: some View {
         NavigationStack{
             VStack{
+                Spacer()
+                
                 // logo
                 Circle()
                     .frame(width: 150, height: 150)
+                    .padding(.all)
                 
                 // text fields
-                VStack{
+                VStack(spacing: 10){
                     TextField("Enter your email", text: $username)
+                        .font(.subheadline)
+                        .padding(12)
+                        .background(Color(.systemGray6))
+                        .cornerRadius(10)
+                        .padding(.horizontal, 24)
+                    
                     SecureField("Enter your password", text: $password)
+                        .font(.subheadline)
+                        .padding(12)
+                        .background(Color(.systemGray6))
+                        .cornerRadius(10)
+                        .padding(.horizontal, 24)
                 }
                 // forgot password
                 Button{
@@ -37,10 +51,16 @@ struct LoginView: View {
                 
                 // login button
                 Button{
-                    
+                    print("Login")
                 }label:{
                     Text("Login")
-                }
+                        .font(.subheadline)
+                        .foregroundColor(.white)
+                        .fontWeight(.semibold)
+                        .frame(width: 360, height: 44)
+                        .background(Color(.systemBlue))
+                        .cornerRadius(10)
+                }.padding(.vertical)
                 
                 // sign in with google
                 HStack{
@@ -68,7 +88,8 @@ struct LoginView: View {
                 Spacer()
                 
                 Divider()
-                // Sign up
+                
+                // Sign up link
                 NavigationLink{
                     Text("Sign up view")
                 }label:{
@@ -78,7 +99,7 @@ struct LoginView: View {
                         Text("Sign Up")
                             .fontWeight(.semibold)
                     }.font(.footnote)
-                }
+                }.padding(.vertical)
             }
         }
     }

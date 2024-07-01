@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		F501FFCE2C30422C00587010 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F501FFCD2C30422C00587010 /* LoginView.swift */; };
+		F529F1AE2C32BC8500635A17 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F529F1AD2C32BC8500635A17 /* SignInView.swift */; };
 		F5A1E1592C303E33009EED3D /* SynapseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5A1E1582C303E33009EED3D /* SynapseApp.swift */; };
 		F5A1E15B2C303E33009EED3D /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5A1E15A2C303E33009EED3D /* ContentView.swift */; };
 		F5A1E15D2C303E33009EED3D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F5A1E15C2C303E33009EED3D /* Assets.xcassets */; };
@@ -17,6 +18,7 @@
 
 /* Begin PBXFileReference section */
 		F501FFCD2C30422C00587010 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		F529F1AD2C32BC8500635A17 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
 		F5A1E1552C303E33009EED3D /* Synapse.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Synapse.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F5A1E1582C303E33009EED3D /* SynapseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SynapseApp.swift; sourceTree = "<group>"; };
 		F5A1E15A2C303E33009EED3D /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -94,6 +96,7 @@
 			isa = PBXGroup;
 			children = (
 				F501FFCD2C30422C00587010 /* LoginView.swift */,
+				F529F1AD2C32BC8500635A17 /* SignInView.swift */,
 				F5A77D802C3114C000F3D612 /* Temo.swift */,
 			);
 			path = View;
@@ -211,6 +214,7 @@
 				F5A1E15B2C303E33009EED3D /* ContentView.swift in Sources */,
 				F5A77D812C3114C000F3D612 /* Temo.swift in Sources */,
 				F5A1E1592C303E33009EED3D /* SynapseApp.swift in Sources */,
+				F529F1AE2C32BC8500635A17 /* SignInView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

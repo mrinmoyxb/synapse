@@ -17,6 +17,9 @@
 		F529F1C22C32EC7000635A17 /* ProfileScreenViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F529F1C12C32EC7000635A17 /* ProfileScreenViewModel.swift */; };
 		F529F1C62C32F17A00635A17 /* ProfilePicUpload.swift in Sources */ = {isa = PBXBuildFile; fileRef = F529F1C52C32F17A00635A17 /* ProfilePicUpload.swift */; };
 		F529F1C82C32FA5F00635A17 /* UserDataModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F529F1C72C32FA5F00635A17 /* UserDataModel.swift */; };
+		F529F1CB2C3302AC00635A17 /* CircularProfileImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F529F1CA2C3302AC00635A17 /* CircularProfileImageView.swift */; };
+		F57EA7362C33C31B00008CA7 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F57EA7352C33C31B00008CA7 /* ChatView.swift */; };
+		F57EA7382C33C64F00008CA7 /* ChatMessageCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = F57EA7372C33C64F00008CA7 /* ChatMessageCell.swift */; };
 		F5A1E1592C303E33009EED3D /* SynapseApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5A1E1582C303E33009EED3D /* SynapseApp.swift */; };
 		F5A1E15B2C303E33009EED3D /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5A1E15A2C303E33009EED3D /* ContentView.swift */; };
 		F5A1E15D2C303E33009EED3D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F5A1E15C2C303E33009EED3D /* Assets.xcassets */; };
@@ -35,6 +38,9 @@
 		F529F1C12C32EC7000635A17 /* ProfileScreenViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileScreenViewModel.swift; sourceTree = "<group>"; };
 		F529F1C52C32F17A00635A17 /* ProfilePicUpload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilePicUpload.swift; sourceTree = "<group>"; };
 		F529F1C72C32FA5F00635A17 /* UserDataModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDataModel.swift; sourceTree = "<group>"; };
+		F529F1CA2C3302AC00635A17 /* CircularProfileImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircularProfileImageView.swift; sourceTree = "<group>"; };
+		F57EA7352C33C31B00008CA7 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
+		F57EA7372C33C64F00008CA7 /* ChatMessageCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessageCell.swift; sourceTree = "<group>"; };
 		F5A1E1552C303E33009EED3D /* Synapse.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Synapse.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F5A1E1582C303E33009EED3D /* SynapseApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SynapseApp.swift; sourceTree = "<group>"; };
 		F5A1E15A2C303E33009EED3D /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -65,6 +71,8 @@
 		F501FFC62C3040DB00587010 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				F57EA7342C33C30E00008CA7 /* Chat */,
+				F529F1C92C33028800635A17 /* Components */,
 				F529F1BC2C32E6D700635A17 /* Profile */,
 				F529F1B92C32E01200635A17 /* NewMessage */,
 				F529F1B32C32D57600635A17 /* ActiveNow */,
@@ -172,6 +180,23 @@
 				F529F1BD2C32E6EB00635A17 /* ProfileView.swift */,
 			);
 			path = View;
+			sourceTree = "<group>";
+		};
+		F529F1C92C33028800635A17 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				F529F1CA2C3302AC00635A17 /* CircularProfileImageView.swift */,
+			);
+			path = Components;
+			sourceTree = "<group>";
+		};
+		F57EA7342C33C30E00008CA7 /* Chat */ = {
+			isa = PBXGroup;
+			children = (
+				F57EA7352C33C31B00008CA7 /* ChatView.swift */,
+				F57EA7372C33C64F00008CA7 /* ChatMessageCell.swift */,
+			);
+			path = Chat;
 			sourceTree = "<group>";
 		};
 		F5A1E14C2C303E33009EED3D = {
@@ -287,8 +312,11 @@
 				F529F1C22C32EC7000635A17 /* ProfileScreenViewModel.swift in Sources */,
 				F529F1C62C32F17A00635A17 /* ProfilePicUpload.swift in Sources */,
 				F529F1BE2C32E6EB00635A17 /* ProfileView.swift in Sources */,
+				F57EA7382C33C64F00008CA7 /* ChatMessageCell.swift in Sources */,
 				F501FFCE2C30422C00587010 /* LoginView.swift in Sources */,
 				F529F1B22C32C40900635A17 /* InboxView.swift in Sources */,
+				F57EA7362C33C31B00008CA7 /* ChatView.swift in Sources */,
+				F529F1CB2C3302AC00635A17 /* CircularProfileImageView.swift in Sources */,
 				F5A1E15B2C303E33009EED3D /* ContentView.swift in Sources */,
 				F5A77D812C3114C000F3D612 /* Temo.swift in Sources */,
 				F5A1E1592C303E33009EED3D /* SynapseApp.swift in Sources */,

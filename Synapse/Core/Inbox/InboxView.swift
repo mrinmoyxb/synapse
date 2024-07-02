@@ -43,12 +43,7 @@ struct InboxView: View {
                 ToolbarItem(placement: .navigationBarLeading){
                     HStack{
                         NavigationLink(value: user){
-                            Image(user.profileImageUrl ?? "")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 32, height: 32)
-                                .background(Color(.systemGray4))
-                                .clipShape(/*@START_MENU_TOKEN@*/Circle()/*@END_MENU_TOKEN@*/)
+                            CircularProfileImageView(user: user, size: .xSmall)
                         }
                         Text("Chats")
                             .font(.title)

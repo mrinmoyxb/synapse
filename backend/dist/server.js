@@ -7,7 +7,7 @@ async function startServer() {
             port: env.PORT,
             host: env.HOST,
         });
-        app.log.info(`server running at http://${env.HOST}:${env.PORT}`);
+        app.log.info(`✅ synapse server running at http://${env.HOST}:${env.PORT}`);
     }
     catch (error) {
         app.log.error(error);

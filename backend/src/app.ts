@@ -13,7 +13,7 @@ export async function createApp(){
     });
 
     app.get("/health", async () => {
-        return { staus: "ok", service: "synapse-backend" }
+        return { status: "ok", service: "synapse-backend" }
     });
 
     await chatRoutes(app);

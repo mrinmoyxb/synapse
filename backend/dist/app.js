@@ -1,5 +1,6 @@
 import fastify from "fastify";
 import websocket from "./plugins/websocket.plugins.js";
+import { chatRoutes } from "./modules/chat/chat.routes.js";
 export async function createApp() {
     const app = fastify({ logger: { level: "info" } });
     await app.register(websocket, {
@@ -9,11 +10,9 @@ export async function createApp() {
         }
     });
     app.get("/health", async () => {
-        return {
-            staus: "ok",
-            service: "synapse"
-        };
+        return { status: "ok", service: "synapse-backend" };
     });
+    await chatRoutes(app);
     return app;
 }
 //# sourceMappingURL=app.js.map

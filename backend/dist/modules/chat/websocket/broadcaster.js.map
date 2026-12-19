@@ -1,0 +1,1 @@
+{"version":3,"file":"broadcaster.js","sourceRoot":"","sources":["../../../../src/modules/chat/websocket/broadcaster.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,iBAAiB,EAAE,MAAM,yBAAyB,CAAC;AAE5D,MAAM,OAAO,WAAW;IACpB,SAAS,CAAC,OAAe;QACrB,iBAAiB,CAAC,SAAS,CAAC,OAAO,CAAC,CAAC;IACzC,CAAC;CACJ;AAED,MAAM,CAAC,MAAM,WAAW,GAAG,IAAI,WAAW,EAAE,CAAC"}

@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { randomUUID } from "node:crypto";
 import { connectionManager } from "./websocket/connection.manager.js";
-import { broadcaster } from "./websocket/broadcaster.js";
+import { handleMessage } from "./websocket/message.handler.js";
 
 export async function chatRoutes(app: FastifyInstance){
     app.get("/ws", { websocket: true }, (socket, request)=>{
@@ -9,21 +9,20 @@ export async function chatRoutes(app: FastifyInstance){
         app.log.info("new websocket connection established");
         const clientId = randomUUID();
         connectionManager.addConnection(clientId, socket);
-        app.log.info({clientId, totalConnections: connectionManager.getConnectionCount}, `client:${clientId} connected`);
+        app.log.info({clientId, totalConnections: connectionManager.getConnectionCount()}, `client:${clientId} connected`);
         socket.send(JSON.stringify({
             event: "connected",
             clientId
-        }))
+        }));
 
         socket.on("message", (message)=>{
-            const receivedMessage = message.toString();
-            app.log.info({clientId, message: receivedMessage}, "message received");
-            broadcaster.broadcast(JSON.stringify({
-                event: "message",
-                senderId: clientId,
-                data: receivedMessage,
-                })
-            );
+            const rawMessage = Array.isArray(message)
+                ? Buffer.concat(message)
+                : Buffer.isBuffer(message)
+                    ? message
+                    : Buffer.from(message);
+            app.log.info({clientId, message: rawMessage.toString("utf-8")}, "message received");
+            handleMessage(socket, clientId, rawMessage);
         });
 
         socket.on("close", ()=>{

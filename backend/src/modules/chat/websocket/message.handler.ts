@@ -13,7 +13,7 @@ function sendError(socket: WebSocket, code: string, message: string): void{
         }
     };
 
-    if(socket.readyState === socket.OPEN){
+    if(socket.readyState === WebSocket.OPEN){
         socket.send(JSON.stringify(response));
     }
 }

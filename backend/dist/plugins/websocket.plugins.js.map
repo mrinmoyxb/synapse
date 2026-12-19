@@ -1,1 +1,1 @@
-{"version":3,"file":"websocket.plugins.js","sourceRoot":"","sources":["../../src/plugins/websocket.plugins.ts"],"names":[],"mappings":"AAAA,OAAO,SAAS,MAAM,oBAAoB,CAAC;AAG3C,iEAAiE;AACjE,sCAAsC;AACtC,qBAAqB;AACrB,oCAAoC;AACpC,YAAY;AACZ,SAAS;AACT,IAAI;AAEJ,eAAe,SAAS,CAAC"}
+{"version":3,"file":"websocket.plugins.js","sourceRoot":"","sources":["../../src/plugins/websocket.plugins.ts"],"names":[],"mappings":"AAAA,OAAO,SAAS,MAAM,oBAAoB,CAAC;AAC3C,eAAe,SAAS,CAAC"}

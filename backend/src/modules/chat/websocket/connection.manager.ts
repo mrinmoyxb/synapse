@@ -16,7 +16,7 @@ class ConnectionManager {
     }
 
     removeConnection(clientId: string): boolean {
-        return this.connections.has(clientId);
+        return this.connections.delete(clientId);
     }
 
     getConnectionCount(): number {
@@ -24,9 +24,9 @@ class ConnectionManager {
     }
 
     broadcast(message: string): void {
-        for(const [clientId, socket] of this.connections) {
+        for(const socket of this.connections.values()) {
             if(socket.readyState === WebSocket.OPEN){
-                socket.send(message); 
+                socket.send(message);
             }
         }
     }

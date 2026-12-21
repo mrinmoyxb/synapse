@@ -1,9 +1,9 @@
 import { db } from "../../database/db.index.js";
 import { userMessages } from "../../database/schemas/db.messages.schema.js";
 import { CreateMessageInput } from "./message.types.js";
-import { and, eq } from "drizzle-orm";
+import { and, eq, or, asc } from "drizzle-orm";
 
-export async function createMessage(input: CreateMessageInput){
+export async function createMessage(input: CreateMessageInput) {
     const { clientMessageId, senderId, receiverId, content } = input;
     const [insertedMessage] = await db.insert(userMessages).values({
         clientMessageId,
@@ -11,16 +11,16 @@ export async function createMessage(input: CreateMessageInput){
         receiverId,
         content
     })
-    .onConflictDoNothing({
-        target: [
-            userMessages.senderId,
-            userMessages.clientMessageId
-        ]
-    })
-    .returning();
+        .onConflictDoNothing({
+            target: [
+                userMessages.senderId,
+                userMessages.clientMessageId
+            ]
+        })
+        .returning();
 
     // inserted new message
-    if(insertedMessage){
+    if (insertedMessage) {
         return {
             message: insertedMessage,
             duplicate: false
@@ -37,12 +37,12 @@ export async function createMessage(input: CreateMessageInput){
             )
         )
         .limit(1)
-    
-    if(!existingMessage){
+
+    if (!existingMessage) {
         throw new Error("message conflict, but existing record was not found");
     }
 
-    if(existingMessage.receiverId !== receiverId || existingMessage.content !== content){
+    if (existingMessage.receiverId !== receiverId || existingMessage.content !== content) {
         throw new Error("idempotency key reused with a different payload");
     }
 
@@ -51,4 +51,46 @@ export async function createMessage(input: CreateMessageInput){
         duplicate: true
     }
 
+}
+
+export async function findMessageById(messageId: number, userId: string) {
+    const [message] = await db.select().from(userMessages)
+        .where(
+            and(
+                eq(userMessages.id, messageId),
+                eq(userMessages.senderId, userId)
+            ))
+        .limit(1);
+
+    return message ?? null;
+}
+
+export async function findMessageByClientId(clientMessageId: string, senderId: string) {
+    const [message] = await db.select().from(userMessages)
+        .where(
+            and(
+                eq(userMessages.clientMessageId, clientMessageId),
+                eq(userMessages.senderId, senderId)
+            )
+        );
+
+    return message ?? null;
+}
+
+export async function findMessagesBetweenUsers(senderId: string, receiverId: string) {
+    const messages = await db.select().from(userMessages)
+        .where(
+            or(
+                and(
+                    eq(userMessages.senderId, senderId),
+                    eq(userMessages.receiverId, receiverId)
+                ),
+                and(
+                    eq(userMessages.senderId, receiverId),
+                    eq(userMessages.receiverId, senderId)
+                )
+            )
+        ).orderBy(asc(userMessages.createdAt));
+    
+    return messages;
 }

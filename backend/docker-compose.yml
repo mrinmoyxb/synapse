@@ -6,14 +6,14 @@ services:
 
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
+      POSTGRES_PASSWORD: pass123
       POSTGRES_DB: synapse_db
 
     ports:
-      - "5432:5432"
+      - "5499:5432"
 
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - synapse_data:/var/lib/postgresql/data
 
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d synapse_db"]
@@ -22,4 +22,4 @@ services:
       retries: 5
 
 volumes:
-  postgres_data:
+  synapse_data:

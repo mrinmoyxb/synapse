@@ -1,6 +1,6 @@
 import fastify from "fastify";
 import websocket from "./plugins/websocket.plugins.js"
-import { chatRoutes } from "./modules/chat/chat.routes.js";
+import { chatRoutes } from "./modules/messages/chat.routes.js";
 
 export async function createApp(){
     const app = fastify({ logger: { level: "info" }});

@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { randomUUID } from "node:crypto";
-import { connectionManager } from "./websocket/connection.manager.js";
-import { handleMessage } from "./websocket/message.handler.js";
+import { connectionManager } from "../../websocket/connection.manager.js";
+import { handleMessage } from "../../websocket/handlers/message.handler.js";
 
 export async function chatRoutes(app: FastifyInstance){
     app.get("/ws", { websocket: true }, (socket, request)=>{

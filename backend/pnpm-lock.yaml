@@ -209,7 +209,7 @@ importers:
     dependencies:
       '@fastify/type-provider-typebox':
         specifier: ^6.3.1
-        version: 6.3.1(ajv-formats@3.0.1(ajv@8.20.0))(typebox@1.4.9)
+        version: 6.3.1(ajv-formats@3.0.1(ajv@8.20.0))(typebox@1.4.10)
       '@fastify/websocket':
         specifier: ^11.3.8
         version: 11.3.8
@@ -228,6 +228,9 @@ importers:
       pg:
         specifier: ^8.23.1
         version: 8.23.1
+      typebox:
+        specifier: ^1.4.10
+        version: 1.4.10
       ws:
         specifier: ^8.23.2
         version: 8.23.2
@@ -1238,8 +1241,8 @@ packages:
     engines: {node: '>=18.0.0'}
     hasBin: true
 
-  typebox@1.4.9:
-    resolution: {integrity: sha512-ZGAzjd4RT7qn4w1XmZ/J9tp8xM3rhBUcdJICsFcDhuGIaptSNJ8wbkvWDmi/1Q5Tt7ci41J2Zo4TWibq5F+tsw==}
+  typebox@1.4.10:
+    resolution: {integrity: sha512-J4vXsQP+0BgbTD/VXngh2nNvCYDoOUmxX86q3f3CMXDns2O5P5HNezEspzwH3pBztHDy6rFQb6X6FqoXsZocqA==}
 
   typescript@7.0.2:
     resolution: {integrity: sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==}
@@ -1532,10 +1535,10 @@ snapshots:
       '@fastify/forwarded': 3.1.2
       ipaddr.js: 2.5.0
 
-  '@fastify/type-provider-typebox@6.3.1(ajv-formats@3.0.1(ajv@8.20.0))(typebox@1.4.9)':
+  '@fastify/type-provider-typebox@6.3.1(ajv-formats@3.0.1(ajv@8.20.0))(typebox@1.4.10)':
     dependencies:
       ajv-formats: 3.0.1(ajv@8.20.0)
-      typebox: 1.4.9
+      typebox: 1.4.10
 
   '@fastify/websocket@11.3.8':
     dependencies:
@@ -1971,7 +1974,7 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.3
 
-  typebox@1.4.9: {}
+  typebox@1.4.10: {}
 
   typescript@7.0.2:
     optionalDependencies:

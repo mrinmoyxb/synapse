@@ -1,7 +1,7 @@
 import { db } from "../../database/db.index.js";
 import { userMessages } from "../../database/schemas/db.messages.schema.js";
 import { CreateMessageInput } from "./message.types.js";
-import { and, eq, or, desc, inArray, lt, sql } from "drizzle-orm";
+import { and, eq, or, asc } from "drizzle-orm";
 
 //! A. Message Retrieval 
 export async function findMessageByIdForParticipant(userId: string, messageId: number) {
@@ -177,44 +177,44 @@ export async function createMessage(input: CreateMessageInput) {
 
 }
 
-// export async function findConversationsForUser(userId: string, limit: number, cursor?: { createdAt: Date, id: number }) {
-//     const safeLimit = Math.min(Math.max(limit, 1), 100);
-//     const participationId = sql<string>`
-//         CASE
-//             WHEN ${userMessages.senderId} = ${userId}
-//             THEN ${userMessages.receiverId}
-//             ELSE ${userMessages.senderId}
-//         END
-//         `;
-//         const latestMessages = db.selectDistinct([participationId], {
-//             participationId,
-//             messageId: userMessages.id,
-//             senderId: userMessages.senderId,
-//             receiverId: userMessages.receiverId,
-//             content: userMessages.content,
-//             createdAt: userMessages.createdAt
-//         })
-//         .from(userMessages)
-//         .where(
-//             or(
-//                 eq(userMessages.senderId, userId),
-//                 eq(userMessages.receiverId, userId)
-//             )
-//         ).orderBy(
-//             participationId,
-//             desc(userMessages.createdAt),
-//             desc(userMessages.id)
-//         ).as("latest_messages");
+export async function findMessageById(messageId: number, userId: string) {
+    const [message] = await db.select().from(userMessages)
+        .where(
+            and(
+                eq(userMessages.id, messageId),
+                eq(userMessages.senderId, userId)
+            ))
+        .limit(1);
 
-//     const conversatiion = await db.select().from(userMessages)
-//         .where(
-//             or(
-//                 eq(userMessages.senderId, userId),
-//                 eq(userMessages.receiverId, userId)
-//             )
-//         )
-//         .orderBy(
-//             desc(userMessages.createdAt),
-//             desc(userMessages.id)
-//         )
-// }
+    return message ?? null;
+}
+
+export async function findMessageByClientId(clientMessageId: string, senderId: string) {
+    const [message] = await db.select().from(userMessages)
+        .where(
+            and(
+                eq(userMessages.clientMessageId, clientMessageId),
+                eq(userMessages.senderId, senderId)
+            )
+        );
+
+    return message ?? null;
+}
+
+export async function findMessagesBetweenUsers(senderId: string, receiverId: string) {
+    const messages = await db.select().from(userMessages)
+        .where(
+            or(
+                and(
+                    eq(userMessages.senderId, senderId),
+                    eq(userMessages.receiverId, receiverId)
+                ),
+                and(
+                    eq(userMessages.senderId, receiverId),
+                    eq(userMessages.receiverId, senderId)
+                )
+            )
+        ).orderBy(asc(userMessages.createdAt));
+    
+    return messages;
+}

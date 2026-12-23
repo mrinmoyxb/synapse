@@ -3,62 +3,39 @@ import { userMessages } from "../../database/schemas/db.messages.schema.js";
 import { CreateMessageInput } from "./message.types.js";
 import { and, eq, or, asc } from "drizzle-orm";
 
-export async function createMessage(input: CreateMessageInput) {
-    const { clientMessageId, senderId, receiverId, content } = input;
-    const [insertedMessage] = await db.insert(userMessages).values({
-        clientMessageId,
-        senderId,
-        receiverId,
-        content
-    })
-        .onConflictDoNothing({
-            target: [
-                userMessages.senderId,
-                userMessages.clientMessageId
-            ]
-        })
-        .returning();
-
-    // inserted new message
-    if (insertedMessage) {
-        return {
-            message: insertedMessage,
-            duplicate: false
-        }
-    }
-
-    // failed to insert message which means idempotency key already exists
-    const [existingMessage] = await db.select()
-        .from(userMessages)
+//! A. Message Retrieval 
+export async function findMessageByIdForParticipant(userId: string, messageId: number) {
+    const [message] = await db.select().from(userMessages)
         .where(
             and(
-                eq(userMessages.senderId, senderId),
-                eq(userMessages.clientMessageId, clientMessageId)
-            )
-        )
-        .limit(1)
+                eq(userMessages.id, messageId),
+                or(
+                    eq(userMessages.senderId, userId),
+                    eq(userMessages.receiverId, userId)
+                ))
+        ).limit(1);
 
-    if (!existingMessage) {
-        throw new Error("message conflict, but existing record was not found");
-    }
-
-    if (existingMessage.receiverId !== receiverId || existingMessage.content !== content) {
-        throw new Error("idempotency key reused with a different payload");
-    }
-
-    return {
-        message: existingMessage,
-        duplicate: true
-    }
-
+    return message ?? null;
 }
 
-export async function findMessageById(messageId: number, userId: string) {
+export async function findMessageBySenderId(messageId: number, userId: string) {
     const [message] = await db.select().from(userMessages)
         .where(
             and(
                 eq(userMessages.id, messageId),
                 eq(userMessages.senderId, userId)
+            ))
+        .limit(1);
+
+    return message ?? null;
+}
+
+export async function findMessageByReceiverId(messageId: number, userId: string) {
+    const [message] = await db.select().from(userMessages)
+        .where(
+            and(
+                eq(userMessages.senderId, userId),
+                eq(userMessages.id, messageId)
             ))
         .limit(1);
 
@@ -91,6 +68,57 @@ export async function findMessagesBetweenUsers(senderId: string, receiverId: str
                 )
             )
         ).orderBy(asc(userMessages.createdAt));
-    
+
     return messages;
+}
+
+//! Create Message
+export async function createMessage(input: CreateMessageInput){
+    const { clientMessageId, senderId, receiverId, content } = input;
+    const [insertedMessage] = await db.insert(userMessages).values({
+        clientMessageId,
+        senderId,
+        receiverId,
+        content
+    })
+    .onConflictDoNothing({
+        target: [
+            userMessages.senderId,
+            userMessages.clientMessageId
+        ]
+    })
+    .returning();
+
+    // inserted new message
+    if(insertedMessage){
+        return {
+            message: insertedMessage,
+            duplicate: false
+        }
+    }
+
+    // failed to insert message which means idempotency key already exists
+    const [existingMessage] = await db.select()
+        .from(userMessages)
+        .where(
+            and(
+                eq(userMessages.senderId, senderId),
+                eq(userMessages.clientMessageId, clientMessageId)
+            )
+        )
+        .limit(1)
+    
+    if(!existingMessage){
+        throw new Error("message conflict, but existing record was not found");
+    }
+
+    if(existingMessage.receiverId !== receiverId || existingMessage.content !== content){
+        throw new Error("idempotency key reused with a different payload");
+    }
+
+    return {
+        message: existingMessage,
+        duplicate: true
+    }
+
 }

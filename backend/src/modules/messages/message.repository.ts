@@ -1,7 +1,7 @@
 import { db } from "../../database/db.index.js";
 import { userMessages } from "../../database/schemas/db.messages.schema.js";
 import { CreateMessageInput } from "./message.types.js";
-import { and, eq, or, asc } from "drizzle-orm";
+import { and, eq, or, desc, inArray, lt, sql } from "drizzle-orm";
 
 //! A. Message Retrieval 
 export async function findMessageByIdForParticipant(userId: string, messageId: number) {
@@ -54,26 +54,80 @@ export async function findMessageByClientId(clientMessageId: string, senderId: s
     return message ?? null;
 }
 
-export async function findMessagesBetweenUsers(senderId: string, receiverId: string) {
+export async function findAllMessagesBetweenUsers(senderId: string, receiverId: string, limit: number, cursor?: { createdAt: Date, id: number }) {
+    const conversationCondition = or(
+        and(
+            eq(userMessages.senderId, senderId),
+            eq(userMessages.receiverId, receiverId)
+        ),
+        and(
+            eq(userMessages.senderId, receiverId),
+            eq(userMessages.receiverId, senderId)
+        )
+    );
+
+    const cursorCondition = cursor ? or(
+        lt(userMessages.createdAt, cursor.createdAt),
+        and(
+            eq(userMessages.createdAt, cursor.createdAt), 
+            lt(userMessages.id, cursor.id)
+        )) 
+        : undefined;
+
     const messages = await db.select().from(userMessages)
+        .where(
+            cursorCondition ? and(conversationCondition, cursorCondition) : conversationCondition
+        )
+        .orderBy(
+            desc(userMessages.createdAt),
+            desc(userMessages.id)
+        )
+        .limit(limit);
+
+    return messages.reverse();
+}
+
+export async function findLatestMessageBetweenUsers(userAId: string, userBId: string) {
+    const [message] = await db.select().from(userMessages)
         .where(
             or(
                 and(
-                    eq(userMessages.senderId, senderId),
-                    eq(userMessages.receiverId, receiverId)
+                    eq(userMessages.senderId, userAId),
+                    eq(userMessages.receiverId, userBId)
                 ),
                 and(
-                    eq(userMessages.senderId, receiverId),
-                    eq(userMessages.receiverId, senderId)
+                    eq(userMessages.senderId, userBId),
+                    eq(userMessages.receiverId, userAId)
                 )
             )
-        ).orderBy(asc(userMessages.createdAt));
+        )
+        .orderBy(desc(userMessages.createdAt), desc(userMessages.id))
+        .limit(1);
+
+    return message ?? null;
+}
+
+export async function findMessageByIds(messageIds: number[], userId: string) {
+    const messages = await db.select().from(userMessages)
+        .where(
+            and(
+                inArray(userMessages.id, messageIds),
+                or(
+                    eq(userMessages.senderId, userId),
+                    eq(userMessages.receiverId, userId)
+                )
+            )
+        )
 
     return messages;
 }
 
+export async function searchMessageBetweenUsers(userAId: string, userBId: string, searchTerm: string, limit: number, cursor?: { createdAt: Date, id: number }) {
+
+}
+
 //! Create Message
-export async function createMessage(input: CreateMessageInput){
+export async function createMessage(input: CreateMessageInput) {
     const { clientMessageId, senderId, receiverId, content } = input;
     const [insertedMessage] = await db.insert(userMessages).values({
         clientMessageId,
@@ -81,16 +135,16 @@ export async function createMessage(input: CreateMessageInput){
         receiverId,
         content
     })
-    .onConflictDoNothing({
-        target: [
-            userMessages.senderId,
-            userMessages.clientMessageId
-        ]
-    })
-    .returning();
+        .onConflictDoNothing({
+            target: [
+                userMessages.senderId,
+                userMessages.clientMessageId
+            ]
+        })
+        .returning();
 
     // inserted new message
-    if(insertedMessage){
+    if (insertedMessage) {
         return {
             message: insertedMessage,
             duplicate: false
@@ -107,12 +161,12 @@ export async function createMessage(input: CreateMessageInput){
             )
         )
         .limit(1)
-    
-    if(!existingMessage){
+
+    if (!existingMessage) {
         throw new Error("message conflict, but existing record was not found");
     }
 
-    if(existingMessage.receiverId !== receiverId || existingMessage.content !== content){
+    if (existingMessage.receiverId !== receiverId || existingMessage.content !== content) {
         throw new Error("idempotency key reused with a different payload");
     }
 
@@ -122,3 +176,45 @@ export async function createMessage(input: CreateMessageInput){
     }
 
 }
+
+// export async function findConversationsForUser(userId: string, limit: number, cursor?: { createdAt: Date, id: number }) {
+//     const safeLimit = Math.min(Math.max(limit, 1), 100);
+//     const participationId = sql<string>`
+//         CASE
+//             WHEN ${userMessages.senderId} = ${userId}
+//             THEN ${userMessages.receiverId}
+//             ELSE ${userMessages.senderId}
+//         END
+//         `;
+//         const latestMessages = db.selectDistinct([participationId], {
+//             participationId,
+//             messageId: userMessages.id,
+//             senderId: userMessages.senderId,
+//             receiverId: userMessages.receiverId,
+//             content: userMessages.content,
+//             createdAt: userMessages.createdAt
+//         })
+//         .from(userMessages)
+//         .where(
+//             or(
+//                 eq(userMessages.senderId, userId),
+//                 eq(userMessages.receiverId, userId)
+//             )
+//         ).orderBy(
+//             participationId,
+//             desc(userMessages.createdAt),
+//             desc(userMessages.id)
+//         ).as("latest_messages");
+
+//     const conversatiion = await db.select().from(userMessages)
+//         .where(
+//             or(
+//                 eq(userMessages.senderId, userId),
+//                 eq(userMessages.receiverId, userId)
+//             )
+//         )
+//         .orderBy(
+//             desc(userMessages.createdAt),
+//             desc(userMessages.id)
+//         )
+// }

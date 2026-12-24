@@ -1,7 +1,7 @@
 import { db } from "../../database/db.index.js";
 import { userMessages } from "../../database/schemas/db.messages.schema.js";
 import { CreateMessageInput } from "./message.types.js";
-import { and, eq, or, desc, inArray, lt, sql, isNotNull, isNull , count} from "drizzle-orm";
+import { and, eq, or, desc, inArray, lt, sql, isNotNull, isNull, count, ilike } from "drizzle-orm";
 
 //! A. Message Retrieval 
 // find a message irrespective of the user is sender or receiver
@@ -99,9 +99,9 @@ export async function findAllMessagesBetweenUsers(senderId: string, receiverId: 
     const cursorCondition = cursor ? or(
         lt(userMessages.createdAt, cursor.createdAt),
         and(
-            eq(userMessages.createdAt, cursor.createdAt), 
+            eq(userMessages.createdAt, cursor.createdAt),
             lt(userMessages.id, cursor.id)
-        )) 
+        ))
         : undefined;
 
     const messages = await db.select().from(userMessages)
@@ -119,7 +119,49 @@ export async function findAllMessagesBetweenUsers(senderId: string, receiverId: 
 
 // pending
 export async function searchMessageBetweenUsers(userAId: string, userBId: string, searchTerm: string, limit: number, cursor?: { createdAt: Date, id: number }) {
+    const conversationCondition = and(or(
+        and(
+            eq(userMessages.senderId, userAId),
+            eq(userMessages.receiverId, userBId)
+        ),
+        and(
+            eq(userMessages.senderId, userBId),
+            eq(userMessages.receiverId, userAId)
+        )),
+        and(ilike(userMessages.content, `%${searchTerm}%`)
+    ));
 
+    const cursorCondition = cursor ? or (
+        lt(userMessages.createdAt, cursor.createdAt),
+        and(
+            eq(userMessages.createdAt, cursor.createdAt),
+            lt(userMessages.id, cursor.id)
+        )) : undefined;
+
+    const messages = await db.select().from(userMessages)
+        .where(
+            cursorCondition ? and(conversationCondition, cursorCondition) : conversationCondition
+        )
+        .orderBy(
+            desc(userMessages.createdAt),
+            desc(userMessages.id)
+        )
+        .limit(limit+1);
+    
+    const hasMore = messages.length > limit;
+    const resultMessages = messages.slice(0, limit);
+    const lastMessage = resultMessages[resultMessages.length-1];
+
+    const nextCursor = hasMore && lastMessage ? {
+        createdAt: lastMessage.createdAt,
+        id: lastMessage.id
+    } : null;
+
+    return { 
+        messages: resultMessages.reverse(),
+        hasMore,
+        nextCursor
+    }
 }
 
 
@@ -206,7 +248,7 @@ export async function findConversationsForUser(userId: string, limit: number, cu
         content: userMessages.content,
         createdAt: userMessages.createdAt
     })
-    .from(userMessages)
+        .from(userMessages)
         .where(
             or(
                 eq(userMessages.senderId, userId),
@@ -233,7 +275,7 @@ export async function findConversationsForUser(userId: string, limit: number, cu
     return conversation;
 }
 
-export async function findConversationBetweenUsers(userAId: string, userBId: string){
+export async function findConversationBetweenUsers(userAId: string, userBId: string) {
     const [message] = await db.select().from(userMessages)
         .where(
             or(
@@ -245,13 +287,13 @@ export async function findConversationBetweenUsers(userAId: string, userBId: str
                     eq(userMessages.senderId, userBId),
                     eq(userMessages.receiverId, userAId)
                 )
-        )).limit(1);
-    
+            )).limit(1);
+
     return message ? true : false
 }
 
-export async function countUnreadMessages(senderId: string, receiverId: string){
-    const [{totalMessages}]: any = await db.select({totalMessages: count()}).from(userMessages)
+export async function countUnreadMessages(senderId: string, receiverId: string) {
+    const [{ totalMessages }]: any = await db.select({ totalMessages: count() }).from(userMessages)
         .where(
             and(
                 eq(userMessages.senderId, senderId),
@@ -261,6 +303,6 @@ export async function countUnreadMessages(senderId: string, receiverId: string){
                 isNull(userMessages.deletedAt)
             )
         )
-    
-        return totalMessages ?? 0;
+
+    return totalMessages ?? 0;
 }

@@ -1,7 +1,7 @@
 import { db } from "../../database/db.index.js";
 import { userMessages } from "../../database/schemas/db.messages.schema.js";
 import { CreateMessageInput } from "./message.types.js";
-import { and, eq, or, desc, inArray, lt, sql, isNotNull, isNull , count} from "drizzle-orm";
+import { and, eq, or, desc, inArray, lt, sql, isNotNull, isNull , count} from "drizzle-ord";
 
 //! A. Message Retrieval 
 // find a message irrespective of the user is sender or receiver
@@ -77,7 +77,7 @@ export async function findMessageByIds(messageIds: number[], userId: string) {
                     eq(userMessages.receiverId, userId)
                 )
             )
-        )
+        );
 
     return messages;
 }
@@ -123,7 +123,6 @@ export async function searchMessageBetweenUsers(userAId: string, userBId: string
 }
 
 
-
 //! B. Check Idempotency
 // return a message that matches the given clientMessageId and senderId
 export async function findMessageByClientId(clientMessageId: string, senderId: string) {
@@ -137,9 +136,6 @@ export async function findMessageByClientId(clientMessageId: string, senderId: s
 
     return message ?? null;
 }
-
-
-
 
 
 //! Create Message
@@ -193,6 +189,7 @@ export async function createMessage(input: CreateMessageInput) {
 
 }
 
+
 export async function findConversationsForUser(userId: string, limit: number, cursor?: { createdAt: Date, id: number }) {
     const safeLimit = Math.min(Math.max(limit, 1), 100);
     const participationId = sql<string>`
@@ -201,15 +198,15 @@ export async function findConversationsForUser(userId: string, limit: number, cu
             ELSE ${userMessages.senderId}
         END
         `;
-        const latestMessages = db.selectDistinct([participationId], {
-            participationId,
-            messageId: userMessages.id,
-            senderId: userMessages.senderId,
-            receiverId: userMessages.receiverId,
-            content: userMessages.content,
-            createdAt: userMessages.createdAt
-        })
-        .from(userMessages)
+    const latestMessages = db.selectDistinct([participationId], {
+        participationId,
+        messageId: userMessages.id,
+        senderId: userMessages.senderId,
+        receiverId: userMessages.receiverId,
+        content: userMessages.content,
+        createdAt: userMessages.createdAt
+    })
+    .from(userMessages)
         .where(
             or(
                 eq(userMessages.senderId, userId),
@@ -232,6 +229,8 @@ export async function findConversationsForUser(userId: string, limit: number, cu
             desc(userMessages.createdAt),
             desc(userMessages.id)
         )
+
+    return conversation;
 }
 
 export async function findConversationBetweenUsers(userAId: string, userBId: string){

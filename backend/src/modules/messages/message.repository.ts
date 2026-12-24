@@ -1,7 +1,7 @@
 import { db } from "../../database/db.index.js";
 import { userMessages } from "../../database/schemas/db.messages.schema.js";
 import { CreateMessageInput } from "./message.types.js";
-import { and, eq, or, desc, inArray, lt, sql, isNotNull, isNull , count} from "drizzle-ord";
+import { and, eq, or, desc, inArray, lt, sql, isNotNull, isNull , count} from "drizzle-orm";
 
 //! A. Message Retrieval 
 // find a message irrespective of the user is sender or receiver

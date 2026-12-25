@@ -334,3 +334,75 @@ export async function countMessagesBetweenUsers(userAId: string, userBId: string
     return totalMessages ?? 0;
 }
 
+//! F. Message modification
+export async function editMessage(messageId: number, userId: string, newMesssage: string) {
+    await db.update(userMessages)
+        .set({ content: newMesssage })
+        .where(
+            and(
+                eq(userMessages.id, messageId),
+                eq(userMessages.senderId, userId),
+                isNull(userMessages.senderDeletedAt),
+                isNull(userMessages.receiverDeletedAt)
+            )
+    ).returning()
+}
+
+//! G. Delete
+//* Rules: 
+//* 1. Sender can perform both "delete for me" and "delete for everyone", 
+//* 2. Receiver can perfrom only "delete for me"
+//* 3. For "delete for everyone", the message will be deleted for both sender and user, hence we will set "senderDeletedAt" and "receiverDeletedAt"
+//* 4. In "delete for me", it will work either for sender or receiver, not for both, since there is a single userId and messageId
+
+// check: userMessage.senderDeletedAt == null, it means if a user deletes the message, then it can't undo it again and delete it for everyone, irrespective of the receiver deletes it or not
+export async function deleteMessageForEveryone(messageId: number, senderId: string, receiverId: string) {
+    return await db.update(userMessages)
+        .set({ senderDeletedAt: new Date(), receiverDeletedAt: sql`COALESCE(${userMessages.receiverDeletedAt}, NOW())` })
+        .where(
+            and(
+                eq(userMessages.senderId, senderId),
+                eq(userMessages.receiverId, receiverId),
+                eq(userMessages.id, messageId),
+                isNull(userMessages.senderDeletedAt)
+            )
+        ).returning()
+}
+
+// "delete message for me", either sender or receiver will delete the message
+export async function deleteMessageForUser(messageId: number, userId: string) {
+    return await db.update(userMessages)
+        .set({
+            senderDeletedAt: sql`
+                CASE 
+                    WHEN ${userMessages.senderId} = ${userId}
+                    THEN NOW()
+                    ELSE ${userMessages.senderDeletedAt}
+                END
+            `,
+            receiverDeletedAt: sql`
+                CASE
+                    WHEN ${userMessages.receiverId} = ${userId}
+                    THEN NOW()
+                    ELSE ${userMessages.receiverDeletedAt}
+                END
+            `
+        })
+        .where(
+            and(
+                eq(userMessages.id, messageId),
+                or(
+                    eq(userMessages.senderId, userId), 
+                    eq(userMessages.receiverId, userId)
+                ),
+                or(
+                    and(
+                        eq(userMessages.senderId, userId), isNull(userMessages.senderDeletedAt),
+                    ),
+                    and(
+                        eq(userMessages.receiverId, userId), isNull(userMessages.receiverDeletedAt)
+                    )
+                )
+
+            )).returning();
+}

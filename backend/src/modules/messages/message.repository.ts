@@ -82,8 +82,7 @@ export async function findMessageByIds(messageIds: number[], userId: string) {
     return messages;
 }
 
-// return all messages between two users -> cursor based pagination technique is implemented
-// cursor [createdAt, messageId], if[messageId]
+// return all messages between two users -> cursor based pagination technique is implemented: cursor [createdAt, messageId]
 export async function findAllMessagesBetweenUsers(senderId: string, receiverId: string, limit: number, cursor?: { createdAt: Date, id: number }) {
     const conversationCondition = or(
         and(
@@ -112,12 +111,12 @@ export async function findAllMessagesBetweenUsers(senderId: string, receiverId: 
             desc(userMessages.createdAt),
             desc(userMessages.id)
         )
-        .limit(limit+1);
+        .limit(limit + 1);
 
     const hasMore = messages.length > limit;
     const resultMessages = messages.slice(0, limit);
     const lastMessage = resultMessages[resultMessages.length - 1];
-    const nextCursor = hasMore && lastMessage ? {createdAt: lastMessage.createdAt, id: lastMessage.id} : null;
+    const nextCursor = hasMore && lastMessage ? { createdAt: lastMessage.createdAt, id: lastMessage.id } : null;
 
     return {
         messages: resultMessages.reverse(),
@@ -138,9 +137,9 @@ export async function searchMessageBetweenUsers(userAId: string, userBId: string
             eq(userMessages.receiverId, userAId)
         )),
         and(ilike(userMessages.content, `%${searchTerm}%`)
-    ));
+        ));
 
-    const cursorCondition = cursor ? or (
+    const cursorCondition = cursor ? or(
         lt(userMessages.createdAt, cursor.createdAt),
         and(
             eq(userMessages.createdAt, cursor.createdAt),
@@ -155,18 +154,18 @@ export async function searchMessageBetweenUsers(userAId: string, userBId: string
             desc(userMessages.createdAt),
             desc(userMessages.id)
         )
-        .limit(limit+1);
-    
+        .limit(limit + 1);
+
     const hasMore = messages.length > limit;
     const resultMessages = messages.slice(0, limit);
-    const lastMessage = resultMessages[resultMessages.length-1];
+    const lastMessage = resultMessages[resultMessages.length - 1];
 
     const nextCursor = hasMore && lastMessage ? {
         createdAt: lastMessage.createdAt,
         id: lastMessage.id
     } : null;
 
-    return { 
+    return {
         messages: resultMessages.reverse(),
         hasMore,
         nextCursor
@@ -187,8 +186,8 @@ export async function findMessageByClientId(clientMessageId: string, senderId: s
     return message ?? null;
 }
 
-
-//! Create Message
+//! C. Create Message
+// this method inserts the data in the db, first checks the idempotency key(senderId + clientMessageId) so that there's no duplicates
 export async function createMessage(input: CreateMessageInput) {
     const { clientMessageId, senderId, receiverId, content } = input;
     const [insertedMessage] = await db.insert(userMessages).values({
@@ -239,7 +238,7 @@ export async function createMessage(input: CreateMessageInput) {
 
 }
 
-
+//! D. Conversation / inbox retrieval 
 export async function findConversationsForUser(userId: string, limit: number, cursor?: { createdAt: Date, id: number }) {
     const safeLimit = Math.min(Math.max(limit, 1), 100);
     const participationId = sql<string>`
@@ -283,6 +282,7 @@ export async function findConversationsForUser(userId: string, limit: number, cu
     return conversation;
 }
 
+// return true or false, if there exists a previous conversation between users
 export async function findConversationBetweenUsers(userAId: string, userBId: string) {
     const [message] = await db.select().from(userMessages)
         .where(
@@ -300,6 +300,7 @@ export async function findConversationBetweenUsers(userAId: string, userBId: str
     return message ? true : false
 }
 
+// returns number of unread messages
 export async function countUnreadMessages(senderId: string, receiverId: string) {
     const [{ totalMessages }]: any = await db.select({ totalMessages: count() }).from(userMessages)
         .where(
@@ -314,3 +315,22 @@ export async function countUnreadMessages(senderId: string, receiverId: string) 
 
     return totalMessages ?? 0;
 }
+
+//! E. Utility/aggregation functions
+// returns the total number of messages between two users
+export async function countMessagesBetweenUsers(userAId: string, userBId: string) {
+    const [{ totalMessages }]: any = await db.select({ totalMessages: count() }).from(userMessages)
+        .where(
+            or(
+                and(
+                    eq(userMessages.senderId, userAId),
+                    eq(userMessages.receiverId, userBId)
+                ),
+                and(
+                    eq(userMessages.senderId, userBId),
+                    eq(userMessages.receiverId, userAId)
+                )
+            ))
+    return totalMessages ?? 0;
+}
+

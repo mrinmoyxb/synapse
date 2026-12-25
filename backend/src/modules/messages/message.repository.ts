@@ -112,9 +112,18 @@ export async function findAllMessagesBetweenUsers(senderId: string, receiverId: 
             desc(userMessages.createdAt),
             desc(userMessages.id)
         )
-        .limit(limit);
+        .limit(limit+1);
 
-    return messages.reverse();
+    const hasMore = messages.length > limit;
+    const resultMessages = messages.slice(0, limit);
+    const lastMessage = resultMessages[resultMessages.length - 1];
+    const nextCursor = hasMore && lastMessage ? {createdAt: lastMessage.createdAt, id: lastMessage.id} : null;
+
+    return {
+        messages: resultMessages.reverse(),
+        hasMore,
+        nextCursor
+    }
 }
 
 // pending
@@ -163,7 +172,6 @@ export async function searchMessageBetweenUsers(userAId: string, userBId: string
         nextCursor
     }
 }
-
 
 //! B. Check Idempotency
 // return a message that matches the given clientMessageId and senderId

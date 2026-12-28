@@ -417,6 +417,7 @@ export async function markMessageAsDelivered(messageId: number, senderId: string
             eq(userMessages.id, messageId),
             eq(userMessages.senderId, senderId),
             eq(userMessages.receiverId, receiverId),
+            isNull(userMessages.deliveredAt),
             isNull(userMessages.readAt),
             isNull(userMessages.senderDeletedAt),
             isNull(userMessages.receiverDeletedAt)
@@ -425,7 +426,18 @@ export async function markMessageAsDelivered(messageId: number, senderId: string
 }
 
 export async function markMessagesAsDelivered(messageIds: number[], senderId: string, receiverId: string){
-
+    if(messageIds.length === 0) return [];
+    return db.update(userMessages).set({deliveredAt: new Date()})
+        .where(
+            and(
+                inArray(userMessages.id, messageIds),
+                eq(userMessages.senderId, senderId),
+                eq(userMessages.receiverId, receiverId),
+                isNull(userMessages.deliveredAt),
+                isNull(userMessages.receiverDeletedAt)
+            )
+        )
+        .returning();
 }
 
 export async function markMessageAsRead(messageId: number, senderId: string, receiverId: string){
@@ -438,26 +450,28 @@ export async function markMessageAsRead(messageId: number, senderId: string, rec
             eq(userMessages.senderId, senderId),
             eq(userMessages.receiverId, receiverId),
             isNotNull(userMessages.deliveredAt),
-            isNull(userMessages.senderDeletedAt),
+            isNull(userMessages.readAt),
             isNull(userMessages.receiverDeletedAt)
         )
     ).returning()
 }
 
-export async function findMessagesAsRead(userAId: string, userBId: string, limit: number, cursor: {createdAt: Date, id: number}){
+export async function findMessagesAsRead(userAId: string, userBId: string, limit: number, cursor?: {createdAt: Date, id: number}){
     const conversationCondition = or(
         and(
             eq(userMessages.senderId, userAId),
-            eq(userMessages.receiverId, userBId)
+            eq(userMessages.receiverId, userBId),
         ),
         and(
             eq(userMessages.senderId, userBId),
-            eq(userMessages.receiverId, userBId)
-        ),
-        and(
-            senderDe
+            eq(userMessages.receiverId, userAId),
         )
     );
+
+    const readCondition = and(
+        isNotNull(userMessages.deliveredAt),
+        isNotNull(userMessages.readAt)
+    )
 
     const cursorCondition = cursor ? or (
         lt(userMessages.createdAt, cursor.createdAt),
@@ -468,7 +482,13 @@ export async function findMessagesAsRead(userAId: string, userBId: string, limit
     ) : undefined;
 
     const messages = await db.select().from(userMessages)
-        .where(cursorCondition ? and(conversationCondition, cursorCondition) : conversationCondition)
+        .where(
+            and(
+                conversationCondition,
+                readCondition,
+                cursorCondition
+            )
+        )
         .orderBy(
             desc(userMessages.createdAt),
             desc(userMessages.id)
@@ -490,6 +510,51 @@ export async function findMessagesAsRead(userAId: string, userBId: string, limit
     }
 }   
 
-export async function findUnreadMessages(){
+export async function findUnreadMessages(userAId: string, userBId: string, limit: number, cursor?: {createdAt: Date, id: number}){
+    const conversationCondition = or(
+        and(
+            eq(userMessages.senderId, userBId),
+            eq(userMessages.receiverId, userAId),
+        ));
 
+    const unreadCondition = and(
+        isNull(userMessages.receiverDeletedAt),
+        isNull(userMessages.readAt)
+    )
+
+    const cursorCondition = cursor ? or (
+        lt(userMessages.createdAt, cursor.createdAt),
+        and(
+            eq(userMessages.createdAt, cursor.createdAt),
+            lt(userMessages.id, cursor.id)
+        )
+    ) : undefined;
+
+    const messages = await db.select().from(userMessages)
+        .where(
+            and(
+                conversationCondition,
+                unreadCondition,
+                cursorCondition
+            )
+        )
+        .orderBy(
+            desc(userMessages.createdAt),
+            desc(userMessages.id)
+        )
+    .limit(limit+1);
+
+    const hasMore = messages.length > limit;
+    const resultMessages = messages.slice(0, limit);
+    const lastMessage = resultMessages[resultMessages.length-1];
+    const nextCursor = hasMore && lastMessage ? {
+        createdAt: lastMessage.createdAt,
+        id: lastMessage.id
+    } : null;
+
+    return {
+        messages: resultMessages.reverse(),
+        hasMore,
+        nextCursor
+    }
 }

@@ -356,17 +356,18 @@ export async function editMessage(messageId: number, userId: string, newMesssage
 //* 4. In "delete for me", it will work either for sender or receiver, not for both, since there is a single userId and messageId
 
 // check: userMessage.senderDeletedAt == null, it means if a user deletes the message, then it can't undo it again and delete it for everyone, irrespective of the receiver deletes it or not
-export async function deleteMessageForEveryone(messageId: number, senderId: string, receiverId: string) {
+export async function deleteMessageForEveryone(messageId: number, senderId: string) {
     return await db.update(userMessages)
-        .set({ senderDeletedAt: new Date(), receiverDeletedAt: sql`COALESCE(${userMessages.receiverDeletedAt}, NOW())` })
+        .set({ 
+            deletedForEveryone: new Date()
+         })
         .where(
             and(
                 eq(userMessages.senderId, senderId),
-                eq(userMessages.receiverId, receiverId),
                 eq(userMessages.id, messageId),
-                isNull(userMessages.senderDeletedAt)
+                isNull(userMessages.deletedForEveryone)
             )
-        ).returning()
+        ).returning();
 }
 
 // "delete message for me", either sender or receiver will delete the message

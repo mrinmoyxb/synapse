@@ -11,7 +11,8 @@ export const userMessages = pgTable("user_messages", {
     deliveredAt: timestamp("delivered_at", { withTimezone: true }),
     readAt: timestamp("read_at", { withTimezone: true }),
     senderDeletedAt: timestamp("sender_deleted_at", { withTimezone: true }),
-    receiverDeletedAt: timestamp("receiver_deleted_at", { withTimezone: true })
+    receiverDeletedAt: timestamp("receiver_deleted_at", { withTimezone: true }),
+    deletedForEveryone: timestamp("deleted_for_everyone", { withTimezone: true})
 }, 
     (table) => [
         uniqueIndex("sender_client_message_unique").on(table.senderId, table.clientMessageId),

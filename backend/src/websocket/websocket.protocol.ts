@@ -22,7 +22,7 @@ export const WebSocketEventSchema = Type.Union([
         payload: SendMessageSchema
     }),
     Type.Object({
-        tye: Type.Literal("message.read"),
+        type: Type.Literal("message.read"),
         payload: ReadMessageSchema
     }),
     Type.Object({

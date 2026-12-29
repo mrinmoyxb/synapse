@@ -1,7 +1,7 @@
 import { Value } from "@sinclair/typebox/value";
 import { WebSocket } from "ws";
-import { SendMessageSchema } from "../../modules/messages/message.schema.js";
-import type { NewMessage, ServerError } from "../../modules/messages/message.types.js";
+import { SendMessageSchema } from "../../modules/messages/schema/message.schema.js";
+import type { NewMessage, ServerError } from "../../modules/messages/schema/message.types.js";
 import { broadcaster } from "../broadcaster.js";
 
 function sendError(socket: WebSocket, code: string, message: string): void {

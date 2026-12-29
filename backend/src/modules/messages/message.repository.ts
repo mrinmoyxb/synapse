@@ -37,7 +37,7 @@ export async function findMessageByReceiverId(messageId: number, userId: string)
     const [message] = await db.select().from(userMessages)
         .where(
             and(
-                eq(userMessages.senderId, userId),
+                eq(userMessages.receiverId, userId),
                 eq(userMessages.id, messageId)
             ))
         .limit(1);
@@ -243,11 +243,24 @@ export async function findConversationsForUser(userId: string, limit: number, cu
     const safeLimit = Math.min(Math.max(limit, 1), 100);
     const participationId = sql<string>`
         CASE 
-            WHEN ${userMessages.senderId} = ${userId} THEN ${userMessages.receiverId}
+            WHEN ${userMessages.senderId} = ${userId} THEN ${userMessages.receiverId} // A -> B: if senderID = givenId(A), then return receiverID which is B; if senderID != givenID(A) return senderId
             ELSE ${userMessages.senderId}
         END
         `;
-    const latestMessages = db.selectDistinct([participationId], {
+    const visibilityCondition = and(
+        isNull(userMessages.deletedForEveryone),
+        or(
+            and(
+                eq(userMessages.senderId, userId),
+                isNull(userMessages.senderDeletedAt)
+            ),
+            and(
+                eq(userMessages.receiverId, userId),
+                isNull(userMessages.receiverDeletedAt)
+            )
+        )
+    );
+    const latestMessages = db.selectDistinctOn([participationId], {
         participationId,
         messageId: userMessages.id,
         senderId: userMessages.senderId,
@@ -257,9 +270,12 @@ export async function findConversationsForUser(userId: string, limit: number, cu
     })
         .from(userMessages)
         .where(
-            or(
-                eq(userMessages.senderId, userId),
-                eq(userMessages.receiverId, userId)
+            and(
+                or(
+                    eq(userMessages.senderId, userId),
+                    eq(userMessages.receiverId, userId)
+                ),
+                visibilityCondition
             )
         ).orderBy(
             participationId,
@@ -267,19 +283,39 @@ export async function findConversationsForUser(userId: string, limit: number, cu
             desc(userMessages.id)
         ).as("latest_messages");
 
-    const conversatiion = await db.select().from(userMessages)
-        .where(
-            or(
-                eq(userMessages.senderId, userId),
-                eq(userMessages.receiverId, userId)
-            )
+    const cursorCondition = cursor ? or(
+        lt(userMessages.createdAt, cursor.createdAt),
+        and(
+            eq(latestMessages.createdAt, cursor.createdAt),
+            lt(userMessages.id, cursor.id)
         )
+    ) : undefined;
+
+    const conversations = await db.select()
+        .from(userMessages)
+        .where(cursorCondition)
         .orderBy(
             desc(userMessages.createdAt),
             desc(userMessages.id)
         )
+        .limit(limit+1);
 
-    return conversation;
+    const hasMore = conversations.length > safeLimit;
+    const resultConversations = conversations.slice(0, safeLimit);
+    const lastConversation =
+        resultConversations[resultConversations.length - 1];
+    const nextCursor = hasMore && lastConversation
+        ? {
+            createdAt: lastConversation.createdAt,
+            id: lastConversation.id
+        }
+        : null;
+
+    return {
+        conversations: resultConversations,
+        hasMore,
+        nextCursor
+    };
 }
 
 // return true or false, if there exists a previous conversation between users
@@ -307,9 +343,9 @@ export async function countUnreadMessages(senderId: string, receiverId: string) 
             and(
                 eq(userMessages.senderId, senderId),
                 eq(userMessages.receiverId, receiverId),
-                isNull(userMessages.deliveredAt),
                 isNull(userMessages.readAt),
-                isNull(userMessages.deletedAt)
+                isNull(userMessages.senderDeletedAt),
+                isNull(userMessages.deletedForEveryone)
             )
         )
 
@@ -335,15 +371,15 @@ export async function countMessagesBetweenUsers(userAId: string, userBId: string
 }
 
 //! F. Message modification
-export async function editMessage(messageId: number, userId: string, newMesssage: string) {
+export async function editMessage(messageId: number, userId: string, newMessage: string) {
     return await db.update(userMessages)
-        .set({ content: newMesssage })
+        .set({ content: newMessage })
         .where(
             and(
                 eq(userMessages.id, messageId),
                 eq(userMessages.senderId, userId),
                 isNull(userMessages.senderDeletedAt),
-                isNull(userMessages.receiverDeletedAt)
+                isNull(userMessages.deletedForEveryone)
             )
     ).returning()
 }
@@ -352,8 +388,8 @@ export async function editMessage(messageId: number, userId: string, newMesssage
 //* Rules: 
 //* 1. Sender can perform both "delete for me" and "delete for everyone", 
 //* 2. Receiver can perfrom only "delete for me"
-//* 3. For "delete for everyone", the message will be deleted for both sender and user, hence we will set "senderDeletedAt" and "receiverDeletedAt"
-//* 4. In "delete for me", it will work either for sender or receiver, not for both, since there is a single userId and messageId
+//* 3. For "delete for everyone", the message will be deleted for both sender and user, hence we will set "deletedForEveryone"
+//* 4. "delete for me" it is valid for both sender and receiver
 
 // check: userMessage.senderDeletedAt == null, it means if a user deletes the message, then it can't undo it again and delete it for everyone, irrespective of the receiver deletes it or not
 export async function deleteMessageForEveryone(messageId: number, senderId: string) {
@@ -365,12 +401,12 @@ export async function deleteMessageForEveryone(messageId: number, senderId: stri
             and(
                 eq(userMessages.senderId, senderId),
                 eq(userMessages.id, messageId),
+                isNull(userMessages.senderDeletedAt),
                 isNull(userMessages.deletedForEveryone)
             )
         ).returning();
 }
 
-// "delete message for me", either sender or receiver will delete the message
 export async function deleteMessageForUser(messageId: number, userId: string) {
     return await db.update(userMessages)
         .set({
@@ -392,6 +428,7 @@ export async function deleteMessageForUser(messageId: number, userId: string) {
         .where(
             and(
                 eq(userMessages.id, messageId),
+                isNull(userMessages.deletedForEveryone),
                 or(
                     eq(userMessages.senderId, userId), 
                     eq(userMessages.receiverId, userId)
@@ -420,8 +457,8 @@ export async function markMessageAsDelivered(messageId: number, senderId: string
             eq(userMessages.receiverId, receiverId),
             isNull(userMessages.deliveredAt),
             isNull(userMessages.readAt),
-            isNull(userMessages.senderDeletedAt),
-            isNull(userMessages.receiverDeletedAt)
+            isNull(userMessages.receiverDeletedAt),
+            isNull(userMessages.deletedForEveryone)
         )
     ).returning()
 }
@@ -435,7 +472,9 @@ export async function markMessagesAsDelivered(messageIds: number[], senderId: st
                 eq(userMessages.senderId, senderId),
                 eq(userMessages.receiverId, receiverId),
                 isNull(userMessages.deliveredAt),
-                isNull(userMessages.receiverDeletedAt)
+                isNull(userMessages.readAt),
+                isNull(userMessages.receiverDeletedAt),
+                isNull(userMessages.deletedForEveryone)
             )
         )
         .returning();
@@ -452,7 +491,8 @@ export async function markMessageAsRead(messageId: number, senderId: string, rec
             eq(userMessages.receiverId, receiverId),
             isNotNull(userMessages.deliveredAt),
             isNull(userMessages.readAt),
-            isNull(userMessages.receiverDeletedAt)
+            isNull(userMessages.receiverDeletedAt),
+            isNull(userMessages.deletedForEveryone)
         )
     ).returning()
 }
@@ -512,15 +552,15 @@ export async function findMessagesAsRead(userAId: string, userBId: string, limit
 }   
 
 export async function findUnreadMessages(userAId: string, userBId: string, limit: number, cursor?: {createdAt: Date, id: number}){
-    const conversationCondition = or(
-        and(
+    const conversationCondition = and(
             eq(userMessages.senderId, userBId),
             eq(userMessages.receiverId, userAId),
-        ));
+        );
 
     const unreadCondition = and(
         isNull(userMessages.receiverDeletedAt),
-        isNull(userMessages.readAt)
+        isNull(userMessages.readAt),
+        isNull(userMessages.deletedForEveryone)
     )
 
     const cursorCondition = cursor ? or (

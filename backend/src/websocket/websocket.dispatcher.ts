@@ -22,8 +22,13 @@ export async function dispatchEvent(rawMessage: string, context: DispatchContext
     const event = parsed as WebSocketEvent;
 
     try {
-        switch(event.type) {
-            //
-        }
+        // switch(event.type) {
+        //     //
+
+        //     default:
+
+        // }
     }
+
+    
 }

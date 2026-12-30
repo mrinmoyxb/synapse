@@ -1,7 +1,7 @@
 import { db } from "../../../database/db.index.js";
 import { userMessages } from "../../../database/schemas/db.messages.schema.js";
 import { and, eq, or, desc, lt, sql, isNull, count } from "drizzle-orm";
-import { getCursorCondition, getMessageVisibilityCondition, MessageCursor } from "./message.repository.utils.js";
+import { getMessageVisibilityCondition, MessageCursor } from "./message.repository.utils.js";
 
 //* retrives all the latest messages/conversation for a user to display 
 export async function findConversationsForUser(userId: string, limit: number, cursor?: MessageCursor) {

@@ -22,7 +22,7 @@ export interface ServerError {
     };
 }
 
-export type CreateMessageInput = {
+export type MessageInput = {
     clientMessageId: string;
     senderId: string;
     receiverId: string;

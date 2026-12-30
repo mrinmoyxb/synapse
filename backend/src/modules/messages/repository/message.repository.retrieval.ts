@@ -1,6 +1,6 @@
 import { db } from "../../../database/db.index.js";
 import { userMessages } from "../../../database/schemas/db.messages.schema.js";
-import { and, eq, or, desc, inArray, lt, ilike, isNull, SQL } from "drizzle-orm";
+import { and, eq, or, desc, inArray, ilike, isNull, SQL } from "drizzle-orm";
 import { getMessageVisibilityCondition, getConversationCondition, getSafeLimit, getCursorCondition, paginationMessages, MessageCursor } from "./message.repository.utils.js";
 
 //! message retrieval: retrieve messages 
@@ -126,4 +126,18 @@ export async function searchMessageBetweenUsers(userAId: string, userBId: string
         ).limit(safeLimit+1);
 
     return paginationMessages(messages, safeLimit);
+}
+
+//! checking idempotency
+// return a message that matches the given clientMessageId and senderId
+export async function findMessageByClientId(clientMessageId: string, senderId: string) {
+    const [message] = await db.select().from(userMessages)
+        .where(
+            and(
+                eq(userMessages.clientMessageId, clientMessageId),
+                eq(userMessages.senderId, senderId)
+            )
+        );
+
+    return message ?? null;
 }

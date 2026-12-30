@@ -1,6 +1,7 @@
 import { db } from "../../../database/db.index.js";
 import { userMessages } from "../../../database/schemas/db.messages.schema.js";
 import { and, eq, or, desc, inArray, lt, ilike, isNull, SQL } from "drizzle-orm";
+import { getMessageVisibilityCondition, getConversationCondition, getSafeLimit, getCursorCondition, paginationMessages, MessageCursor } from "./message.repository.utils.js";
 
 //! message retrieval: retrieve messages 
 //* core rule: userA is a user
@@ -76,91 +77,53 @@ export async function findMessageByIds(messageIds: number[], userId: string) {
         );
 }
 
-// return all messages between two users -> cursor based pagination technique is implemented: cursor [createdAt, messageId]
-export async function findAllMessagesBetweenUsers(senderId: string, receiverId: string, limit: number, cursor?: { createdAt: Date, id: number }) {
-    const conversationCondition = or(
-        and(
-            eq(userMessages.senderId, senderId),
-            eq(userMessages.receiverId, receiverId)
-        ),
-        and(
-            eq(userMessages.senderId, receiverId),
-            eq(userMessages.receiverId, senderId)
-        )
-    );
+//* return all messages between two users -> cursor based pagination technique is implemented: cursor [createdAt, messageId]
+export async function findAllMessagesBetweenUsers(userAId: string, userBId: string, limit: number, cursor?: MessageCursor) {
+    const safeLimit = getSafeLimit(limit);
 
-    const cursorCondition = cursor ? or(
-        lt(userMessages.createdAt, cursor.createdAt),
-        and(
-            eq(userMessages.createdAt, cursor.createdAt),
-            lt(userMessages.id, cursor.id)
-        ))
-        : undefined;
+    const conditions = [
+        getConversationCondition(userAId, userBId),
+        getMessageVisibilityCondition(userAId),
+        getCursorCondition(cursor)
+    ].filter((condition): condition is SQL => condition !== undefined);
 
     const messages = await db.select().from(userMessages)
-        .where(
-            cursorCondition ? and(conversationCondition, cursorCondition) : conversationCondition
-        )
+        .where(and(...conditions))
         .orderBy(
             desc(userMessages.createdAt),
             desc(userMessages.id)
         )
-        .limit(limit + 1);
-
-    const hasMore = messages.length > limit;
-    const resultMessages = messages.slice(0, limit);
-    const lastMessage = resultMessages[resultMessages.length - 1];
-    const nextCursor = hasMore && lastMessage ? { createdAt: lastMessage.createdAt, id: lastMessage.id } : null;
-
-    return {
-        messages: resultMessages.reverse(),
-        hasMore,
-        nextCursor
-    }
+        .limit(safeLimit + 1);
+    
+    return paginationMessages(messages, safeLimit);
 }
 
-export async function searchMessageBetweenUsers(userAId: string, userBId: string, searchTerm: string, limit: number, cursor?: { createdAt: Date, id: number }) {
-    const conversationCondition = and(or(
-        and(
-            eq(userMessages.senderId, userAId),
-            eq(userMessages.receiverId, userBId)
-        ),
-        and(
-            eq(userMessages.senderId, userBId),
-            eq(userMessages.receiverId, userAId)
-        )),
-        and(ilike(userMessages.content, `%${searchTerm}%`)
-        ));
+//* return messages between two users, search by a word or phrase
+export async function searchMessageBetweenUsers(userAId: string, userBId: string, searchTerm: string, limit: number, cursor?: MessageCursor) {
+    const safeLimit = getSafeLimit(limit);
+    const term = searchTerm.trim();
 
-    const cursorCondition = cursor ? or(
-        lt(userMessages.createdAt, cursor.createdAt),
-        and(
-            eq(userMessages.createdAt, cursor.createdAt),
-            lt(userMessages.id, cursor.id)
-        )) : undefined;
+    if(!term){
+        return {
+            messages: [],
+            hasMore: false,
+            nextCursor: null
+        };
+    }
+
+    const conditions = [
+        getConversationCondition(userAId, userBId),
+        getMessageVisibilityCondition(userBId),
+        ilike(userMessages.content, `%${term}%`),
+        getCursorCondition(cursor)
+    ].filter((condition): condition is SQL => condition !== undefined)
 
     const messages = await db.select().from(userMessages)
-        .where(
-            cursorCondition ? and(conversationCondition, cursorCondition) : conversationCondition
-        )
+        .where(and(...conditions))
         .orderBy(
             desc(userMessages.createdAt),
             desc(userMessages.id)
-        )
-        .limit(limit + 1);
+        ).limit(safeLimit+1);
 
-    const hasMore = messages.length > limit;
-    const resultMessages = messages.slice(0, limit);
-    const lastMessage = resultMessages[resultMessages.length - 1];
-
-    const nextCursor = hasMore && lastMessage ? {
-        createdAt: lastMessage.createdAt,
-        id: lastMessage.id
-    } : null;
-
-    return {
-        messages: resultMessages.reverse(),
-        hasMore,
-        nextCursor
-    }
+    return paginationMessages(messages, safeLimit);
 }

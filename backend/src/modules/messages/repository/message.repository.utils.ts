@@ -1,7 +1,7 @@
 import { userMessages } from "../../../database/schemas/db.messages.schema.js";
-import { and, eq, or, desc, inArray, lt, ilike, isNull, SQL } from "drizzle-orm";
+import { and, eq, or, lt, isNull, SQL } from "drizzle-orm";
 
-type MessageCursor = {
+export type MessageCursor = {
     createdAt: Date;
     id: number;
 }
@@ -14,6 +14,9 @@ export function getSafeLimit(limit: number): number {
     return Math.min(Math.max(Math.floor(limit),1), MAX_LIMIT);
 }
 
+// it considers the userId as both sender and receiver, checks both the conditions
+// if the userId is sender then senderDeletedAt should be NULL for visibility
+// if the userId is receiver then receiverDeletedAt should be NULL for visibility
 export function getMessageVisibilityCondition(userId: string): SQL{
     return and(
         isNull(userMessages.deletedForEveryone),

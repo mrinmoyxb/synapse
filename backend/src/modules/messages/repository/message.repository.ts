@@ -2,37 +2,10 @@ import { db } from "../../../database/db.index.js";
 import { userMessages } from "../../../database/schemas/db.messages.schema.js";
 import { and, eq, or, desc, inArray, lt, sql, isNotNull, isNull, count, ilike } from "drizzle-orm";
 
-//! E. Utility/aggregation functions
-// returns the total number of messages between two users
-export async function countMessagesBetweenUsers(userAId: string, userBId: string) {
-    const [{ totalMessages }]: any = await db.select({ totalMessages: count() }).from(userMessages)
-        .where(
-            or(
-                and(
-                    eq(userMessages.senderId, userAId),
-                    eq(userMessages.receiverId, userBId)
-                ),
-                and(
-                    eq(userMessages.senderId, userBId),
-                    eq(userMessages.receiverId, userAId)
-                )
-            ))
-    return totalMessages ?? 0;
-}
+
 
 //! F. Message modification
-export async function editMessage(messageId: number, userId: string, newMessage: string) {
-    return await db.update(userMessages)
-        .set({ content: newMessage })
-        .where(
-            and(
-                eq(userMessages.id, messageId),
-                eq(userMessages.senderId, userId),
-                isNull(userMessages.senderDeletedAt),
-                isNull(userMessages.deletedForEveryone)
-            )
-    ).returning()
-}
+
 
 //! G. Delete
 //* Rules: 

@@ -74,7 +74,7 @@ export async function findConversationsForUser(userId: string, limit: number, cu
     };
 }
 
-// return true or false, if there exists a previous conversation between users
+//* return the message, if there exists a previous conversation between users
 export async function findConversationBetweenUsers(userAId: string, userBId: string) {
     const [message] = await db.select({ id: userMessages.id }).from(userMessages)
         .where(
@@ -95,9 +95,9 @@ export async function findConversationBetweenUsers(userAId: string, userBId: str
     return !!message;
 }
 
-// returns number of unread messages
+//* returns number of unread messages
 export async function countUnreadMessages(senderId: string, receiverId: string) {
-    const [{ totalMessages }]: any = await db.select({ totalMessages: count() }).from(userMessages)
+    const result =  await db.select({ totalMessages: count() }).from(userMessages)
         .where(
             and(
                 eq(userMessages.senderId, senderId),
@@ -108,5 +108,22 @@ export async function countUnreadMessages(senderId: string, receiverId: string) 
             )
         )
 
-    return totalMessages;
+    return result[0]?.totalMessages ?? 0;
+}
+
+//* returns total number of messages between users
+export async function countMessagesBetweenUsers(userAId: string, userBId: string) {
+    const result = await db.select({ totalMessages: count() }).from(userMessages)
+        .where(
+            or(
+                and(
+                    eq(userMessages.senderId, userAId),
+                    eq(userMessages.receiverId, userBId)
+                ),
+                and(
+                    eq(userMessages.senderId, userBId),
+                    eq(userMessages.receiverId, userAId)
+                )
+            ))
+    return result[0]?.totalMessages ?? 0;
 }

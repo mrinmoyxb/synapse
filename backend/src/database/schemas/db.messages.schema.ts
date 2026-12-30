@@ -16,8 +16,8 @@ export const userMessages = pgTable("user_messages", {
 }, 
     (table) => [
         uniqueIndex("sender_client_message_unique").on(table.senderId, table.clientMessageId),
-        index("sender_idx").on(table.senderId),
-        index("receiver_idx").on(table.receiverId),
+        index("messages_sender_receiver_created_idx").on(table.senderId, table.receiverId, table.createdAt, table.id),
+        index("messages_receiver_sender_created_index").on(table.receiverId, table.senderId, table.createdAt, table.id),
         index("message_created_at_index").on(table.createdAt),
     ]
 )

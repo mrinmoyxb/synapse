@@ -8,27 +8,27 @@ interface DispatchContext {
 }
 
 export async function dispatchEvent(rawMessage: string, context: DispatchContext){
-    let parsed: unknown;
-    try {
-        parsed = JSON.stringify(rawMessage);
-    }catch {
-        return Error("invalid")
-    }
+    // let parsed: unknown;
+    // try {
+    //     parsed = JSON.stringify(rawMessage);
+    // }catch {
+    //     return Error("invalid")
+    // }
 
-    if(!Value.Check(WebSocketEventSchema, parsed)){
-        return Error("invalid")
-    }
+    // if(!Value.Check(WebSocketEventSchema, parsed)){
+    //     return Error("invalid")
+    // }
 
-    const event = parsed as WebSocketEvent;
+    // const event = parsed as WebSocketEvent;
 
-    try {
-        // switch(event.type) {
-        //     //
+    // try {
+    //     // switch(event.type) {
+    //     //     //
 
-        //     default:
+    //     //     default:
 
-        // }
-    }
+    //     // }
+    // }
 
     
 }

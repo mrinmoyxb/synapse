@@ -14,9 +14,7 @@ export function getSafeLimit(limit: number): number {
     return Math.min(Math.max(Math.floor(limit),1), MAX_LIMIT);
 }
 
-// it considers the userId as both sender and receiver, checks both the conditions
-// if the userId is sender then senderDeletedAt should be NULL for visibility
-// if the userId is receiver then receiverDeletedAt should be NULL for visibility
+//* Message visibility from userA's perspective
 export function getMessageVisibilityCondition(userId: string): SQL{
     return and(
         isNull(userMessages.deletedForEveryone),
@@ -33,6 +31,25 @@ export function getMessageVisibilityCondition(userId: string): SQL{
     )!;
 }
 
+export function getMessageVisibilityConditionForSenderAndReceiver(userAId: string, userBId: string) {
+    return and(
+        isNull(userMessages.deletedForEveryone),
+        or(
+            and(
+                eq(userMessages.senderId, userAId),
+                eq(userMessages.receiverId, userBId),
+                isNull(userMessages.senderDeletedAt)
+            ),
+            and(
+                eq(userMessages.senderId, userBId),
+                eq(userMessages.receiverId, userAId),
+                isNull(userMessages.receiverDeletedAt)
+            )
+        )
+    );
+}
+
+//* Both directions of a 1:1 conversation
 export function getConversationCondition(userAId: string, userBId: string): SQL{
     return or(
         and(

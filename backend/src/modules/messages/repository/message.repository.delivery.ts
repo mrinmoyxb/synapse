@@ -1,7 +1,7 @@
 import { db } from "../../../database/db.index.js";
 import { userMessages } from "../../../database/schemas/db.messages.schema.js";
 import { and, eq, or, desc, lt, inArray, isNull, isNotNull } from "drizzle-orm";
-import { getCursorCondition, getMessageVisibilityCondition, MessageCursor } from "./message.repository.utils.js";
+import { getConversationCondition, getCursorCondition, getMessageVisibilityCondition, getMessageVisibilityConditionForSenderAndReceiver, getSafeLimit, MessageCursor, paginationMessages } from "./message.repository.utils.js";
 
 
 export async function markMessageAsDelivered(messageId: number, senderId: string, receiverId: string){
@@ -55,105 +55,45 @@ export async function markMessageAsRead(messageId: number, senderId: string, rec
     ).returning()
 }
 
-export async function findMessagesAsRead(userAId: string, userBId: string, limit: number, cursor?: {createdAt: Date, id: number}){
-    const conversationCondition = or(
-        and(
-            eq(userMessages.senderId, userAId),
-            eq(userMessages.receiverId, userBId),
-        ),
-        and(
-            eq(userMessages.senderId, userBId),
-            eq(userMessages.receiverId, userAId),
-        )
-    );
-
-    const readCondition = and(
-        isNotNull(userMessages.deliveredAt),
-        isNotNull(userMessages.readAt)
-    )
-
-    const cursorCondition = cursor ? or (
-        lt(userMessages.createdAt, cursor.createdAt),
-        and(
-            eq(userMessages.createdAt, cursor.createdAt),
-            lt(userMessages.id, cursor.id)
-        )
-    ) : undefined;
-
-    const messages = await db.select().from(userMessages)
+export async function findMessagesAsRead(userAId: string, userBId: string, limit: number, cursor?: MessageCursor){
+    const safeLimit = getSafeLimit(limit);
+    const messages = await db.select()
+        .from(userMessages)
         .where(
             and(
-                conversationCondition,
-                readCondition,
-                cursorCondition
+                getConversationCondition(userAId, userBId),
+                getMessageVisibilityConditionForSenderAndReceiver(userAId, userBId),
+                isNotNull(userMessages.deliveredAt),
+                isNotNull(userMessages.readAt),
+                getCursorCondition(cursor)
             )
         )
         .orderBy(
             desc(userMessages.createdAt),
             desc(userMessages.id)
         )
-    .limit(limit+1)
+        .limit(safeLimit+1);
 
-    const hasMore = messages.length > limit;
-    const resultMessages = messages.slice(0, limit);
-    const lastMessage = resultMessages[resultMessages.length-1];
-    const nextCursor = hasMore && lastMessage ? {
-        createdAt: lastMessage.createdAt,
-        id: lastMessage.id
-    } : null;
-
-    return {
-        messages: resultMessages.reverse(),
-        hasMore,
-        nextCursor
-    }
+    return paginationMessages(messages, safeLimit);
 }   
 
-export async function findUnreadMessages(userAId: string, userBId: string, limit: number, cursor?: {createdAt: Date, id: number}){
-    const conversationCondition = and(
-            eq(userMessages.senderId, userBId),
-            eq(userMessages.receiverId, userAId),
-        );
-
-    const unreadCondition = and(
-        isNull(userMessages.receiverDeletedAt),
-        isNull(userMessages.readAt),
-        isNull(userMessages.deletedForEveryone)
-    )
-
-    const cursorCondition = cursor ? or (
-        lt(userMessages.createdAt, cursor.createdAt),
-        and(
-            eq(userMessages.createdAt, cursor.createdAt),
-            lt(userMessages.id, cursor.id)
-        )
-    ) : undefined;
+export async function findUnreadMessages(userAId: string, userBId: string, limit: number, cursor?: MessageCursor){
+    const safeLimit = getSafeLimit(limit);
 
     const messages = await db.select().from(userMessages)
         .where(
             and(
-                conversationCondition,
-                unreadCondition,
-                cursorCondition
+                eq(userMessages.senderId, userBId),
+                eq(userMessages.receiverId, userAId),
+                isNull(userMessages.receiverDeletedAt),
+                isNull(userMessages.readAt),
+                isNull(userMessages.deletedForEveryone),
+                getCursorCondition(cursor)
             )
-        )
-        .orderBy(
+        ).orderBy(
             desc(userMessages.createdAt),
             desc(userMessages.id)
-        )
-    .limit(limit+1);
-
-    const hasMore = messages.length > limit;
-    const resultMessages = messages.slice(0, limit);
-    const lastMessage = resultMessages[resultMessages.length-1];
-    const nextCursor = hasMore && lastMessage ? {
-        createdAt: lastMessage.createdAt,
-        id: lastMessage.id
-    } : null;
-
-    return {
-        messages: resultMessages.reverse(),
-        hasMore,
-        nextCursor
-    }
+        ).limit(safeLimit+1);
+    
+    return paginationMessages(messages, safeLimit);
 }

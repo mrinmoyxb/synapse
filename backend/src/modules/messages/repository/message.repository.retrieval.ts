@@ -1,6 +1,6 @@
 import { db } from "../../../database/db.index.js";
 import { userMessages } from "../../../database/schemas/db.messages.schema.js";
-import { and, eq, or, desc, inArray, ilike, isNull, SQL } from "drizzle-orm";
+import { and, eq, lt, desc, inArray, ilike, isNull, SQL, gt } from "drizzle-orm";
 import { getMessageVisibilityCondition, getConversationCondition, getSafeLimit, getCursorCondition, paginationMessages, MessageCursor } from "./message.repository.utils.js";
 
 //! message retrieval: retrieve messages 
@@ -111,10 +111,12 @@ export async function searchMessageBetweenUsers(userAId: string, userBId: string
         };
     }
 
+    const escapedTerm = term.replace(/[\\%_]/g, "\\&");
+
     const conditions = [
         getConversationCondition(userAId, userBId),
-        getMessageVisibilityCondition(userBId),
-        ilike(userMessages.content, `%${term}%`),
+        getMessageVisibilityCondition(userAId),
+        ilike(userMessages.content, `%${escapedTerm}%`),
         getCursorCondition(cursor)
     ].filter((condition): condition is SQL => condition !== undefined)
 
@@ -140,4 +142,46 @@ export async function findMessageByClientId(clientMessageId: string, senderId: s
         );
 
     return message ?? null;
+}
+
+export async function findMessagesBeforeTimestamp( userAId: string, userBId: string, timestamp: Date, limit: number) {
+    const safeLimit = getSafeLimit(limit);
+
+    const messages = await db.select()
+        .from(userMessages)
+        .where(
+            and(
+                getConversationCondition(userAId, userBId),
+                getMessageVisibilityCondition(userAId),
+                lt(userMessages.createdAt, timestamp)
+            )
+        )
+        .orderBy(
+            desc(userMessages.createdAt),
+            desc(userMessages.id)
+        )
+        .limit(safeLimit + 1);
+
+    return paginationMessages(messages, safeLimit);
+}
+
+export async function findMessagesAfterTimestamp( userAId: string, userBId: string, timestamp: Date, limit: number) {
+    const safeLimit = getSafeLimit(limit);
+
+    const messages = await db.select()
+        .from(userMessages)
+        .where(
+            and(
+                getConversationCondition(userAId, userBId),
+                getMessageVisibilityCondition(userAId),
+                gt(userMessages.createdAt, timestamp)
+            )
+        )
+        .orderBy(
+            desc(userMessages.createdAt),
+            desc(userMessages.id)
+        )
+        .limit(safeLimit + 1);
+
+    return paginationMessages(messages, safeLimit);
 }

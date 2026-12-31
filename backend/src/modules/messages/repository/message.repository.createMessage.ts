@@ -1,7 +1,8 @@
 import { userMessages } from "../../../database/schemas/db.messages.schema.js";
 import { db } from "../../../database/db.index.js";
 import { and, eq } from "drizzle-orm";
-import { MessageInput } from "../schema/message.types.js";
+import { MessageInput } from "../../../types/types.messages.js";
+import { ConflictError, NotFoundError } from "../../../errors/errors.HttpError.js";
 
 export async function createMessage(input: MessageInput) {
     const { clientMessageId, senderId, receiverId, content } = input;
@@ -39,11 +40,11 @@ export async function createMessage(input: MessageInput) {
         .limit(1)
 
     if (!existingMessage) {
-        throw new Error("message conflict, but existing record was not found");
+        throw new NotFoundError("message conflict, but existing record was not found")
     }
 
     if (existingMessage.receiverId !== receiverId || existingMessage.content !== content) {
-        throw new Error("idempotency key reused with a different payload");
+        throw new ConflictError("idempotency key reused with a different payload")
     }
 
     return {

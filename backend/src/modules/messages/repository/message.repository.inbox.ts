@@ -95,13 +95,28 @@ export async function findConversationBetweenUsers(userAId: string, userBId: str
     return !!message;
 }
 
-//* returns number of unread messages
+//* returns total number of unread messages between two users -> not read by the receiver
 export async function countUnreadMessages(senderId: string, receiverId: string) {
-    const result =  await db.select({ totalMessages: count() }).from(userMessages)
+    const result = await db.select({ totalMessages: count() }).from(userMessages)
         .where(
             and(
                 eq(userMessages.senderId, senderId),
                 eq(userMessages.receiverId, receiverId),
+                isNull(userMessages.readAt),
+                isNull(userMessages.receiverDeletedAt),
+                isNull(userMessages.deletedForEveryone)
+            )
+        )
+
+    return result[0]?.totalMessages ?? 0;
+}
+
+//* returns total number of unread messages -> not read by the receiver
+export async function countTotalUnreadMessages(userId: string) {
+    const result = await db.select({ totalMessages: count() }).from(userMessages)
+        .where(
+            and(
+                eq(userMessages.receiverId, userId),
                 isNull(userMessages.readAt),
                 isNull(userMessages.receiverDeletedAt),
                 isNull(userMessages.deletedForEveryone)

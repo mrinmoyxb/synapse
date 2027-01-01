@@ -86,6 +86,22 @@ const MessagesReadAndDeliveredSchema = Type.Object({
     userBId: Type.String({ format: "uuid" })
 }, { additionalProperties: false })
 
+const MessagesInfoSchema = Type.Object({
+    messageIds: Type.Array(
+        Type.Integer({ minimum: 1 }),
+        { minItems: 1, maxItems: 100 }
+    ),
+    userAId: Type.String({ format: "uuid" }),
+    userBId: Type.String({ format: "uuid" }),
+    limit: Type.Number({ integer: true, minimum: 1, maximum: 100, default: 20 }),
+    cursor: Type.Optional(
+        Type.Object({
+            createdAt: Type.String({ format: "date-time" }),
+            id: Type.Number({ minimum: 1 })
+        }, { additionalProperties: false })
+    )
+}, { additionalProperties: false })
+
 export type MessageRequest = Static<typeof MessageRequestSchema>
 export type MessageInput = Static<typeof MessageInputSchema>
 export type MessageFetch = Static<typeof MessageFetchSchema>
@@ -97,3 +113,4 @@ export type MessageBetweenUsersCursor = Static<typeof MessageBetweenUsersCursorS
 export type MessageAtTimestamp = Static<typeof MessageAtTimestampSchema>
 export type MessagesReadAndDelivered = Static<typeof MessagesReadAndDeliveredSchema>
 export type MessageReadAndDelivered = Static<typeof MessageReadAndDeliveredSchema>
+export type MessagesInfo = Static<typeof MessagesInfoSchema>

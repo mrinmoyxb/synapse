@@ -74,19 +74,19 @@ export function getCursorCondition(cursor?: MessageCursor): SQL | undefined {
     )!;
 }
 
-export function paginationMessages(messages: (typeof userMessages.$inferInsert)[], limit: number){
+export function paginationMessages<T extends { id?: number; createdAt?: Date; }>( messages: T[], limit: number ) {
     const hasMore = messages.length > limit;
-    const resultMessage = messages.slice(0, limit);
-    const lastMessage = resultMessage[resultMessage.length - 1];
-
-    const nextCursor = hasMore && lastMessage ? {
-        createdAt: lastMessage.createdAt,
-        id: lastMessage.id
-    } : null;
+    const result = hasMore ? messages.slice(0, limit) : messages;
+    const lastMessage = result[result.length - 1];
 
     return {
-        messages: resultMessage.reverse(),
+        messages: result,
         hasMore,
-        nextCursor
+        nextCursor: hasMore && lastMessage?.createdAt && lastMessage.id
+            ? {
+                createdAt: lastMessage.createdAt,
+                id: lastMessage.id
+            }
+            : null
     };
 }

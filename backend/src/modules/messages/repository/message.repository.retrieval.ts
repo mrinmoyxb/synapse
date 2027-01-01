@@ -144,7 +144,7 @@ export async function findMessageByClientId(clientMessageId: string, senderId: s
     return message ?? null;
 }
 
-export async function findMessagesBeforeTimestamp( userAId: string, userBId: string, timestamp: Date, limit: number) {
+export async function findMessagesBeforeTimestamp(userAId: string, userBId: string, timestamp: Date, limit: number) {
     const safeLimit = getSafeLimit(limit);
 
     const messages = await db.select()
@@ -165,7 +165,7 @@ export async function findMessagesBeforeTimestamp( userAId: string, userBId: str
     return paginationMessages(messages, safeLimit);
 }
 
-export async function findMessagesAfterTimestamp( userAId: string, userBId: string, timestamp: Date, limit: number) {
+export async function findMessagesAfterTimestamp(userAId: string, userBId: string, timestamp: Date, limit: number) {
     const safeLimit = getSafeLimit(limit);
 
     const messages = await db.select()

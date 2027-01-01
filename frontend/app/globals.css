@@ -209,33 +209,33 @@ html,body,button,input,textarea{font-family:"Helvetica Neue",Helvetica,Arial,san
 /* Native iOS inspired dark appearance */
 :root{--blue:#007aff;--blue-soft:#1f1f21;--ink:#f7f7f7;--paper:#1f1f21;--ground:#161618;--muted:#8e8e93;--line:#38383b;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;--serif:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;--mono:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
 html,body,button,input,textarea{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif}
-.app-shell{background:#161618;color:#f7f7f7}
-.app-shell .topbar{background:#1f1f21;border-color:#38383b}
-.app-shell .workspace{background:#161618}
-.app-shell .sidebar,.app-shell .chat-panel,.app-shell .chat-scroll,.app-shell .composer-wrap,.app-shell .app-drawer{background:#1f1f21;border-color:#38383b}
-.app-shell .sidebar,.app-shell .chat-panel,.app-shell .app-drawer{box-shadow:0 8px 28px #0003}
-.app-shell .brand-word,.app-shell .sidebar-heading h1,.app-shell .conversation-name,.app-shell .contact-heading>strong,.app-shell .profile-details strong,.app-shell .story-title b{color:#f7f7f7}
-.app-shell .topbar-note,.app-shell .eyebrow,.app-shell .conversation-preview,.app-shell .conversation time,.app-shell .contact-heading>span,.app-shell .header-handle,.app-shell .message-meta>time,.app-shell .composer-hint,.app-shell .private-note,.app-shell .story-title span,.app-shell .story-item small,.app-shell .profile-details small{color:#8e8e93}
-.app-shell .search-box,.app-shell .composer{background:#29292c;border-color:#454549}
-.app-shell .search-box input,.app-shell .composer textarea{color:#f7f7f7}
-.app-shell .search-box input::placeholder,.app-shell .composer textarea::placeholder{color:#8e8e93}
-.app-shell .search-box kbd{background:#333337;border-color:#4a4a4f;color:#b0b0b5}
-.app-shell .filter-tabs,.app-shell .profile-card{border-color:#38383b}
-.app-shell .filter-tab{color:#8e8e93}.app-shell .filter-active{color:#f7f7f7}.app-shell .filter-active:after{background:#007aff}
-.app-shell .conversation:hover{background:#2a2a2d}.app-shell .conversation-active,.app-shell .conversation-active:hover{background:#303034;box-shadow:none!important}
-.app-shell .bubble-theirs{background:#303034;border-color:#303034;color:#f7f7f7}
-.app-shell .bubble-mine{background:#007aff;border-color:#007aff;color:#fff}
-.app-shell .composer{border-radius:15px}.app-shell .composer:focus-within,.app-shell .composer-active{border-color:#007aff;box-shadow:0 0 0 3px #007aff2b}
-.app-shell .composer-attach,.app-shell .emoji-trigger{color:#8e8e93}
-.app-shell .send-button{background:#38383b;color:#8e8e93}.app-shell .send-ready{background:#007aff;color:#fff}
-.app-shell .icon-button{color:#8e8e93}.app-shell .icon-button:hover,.app-shell .icon-selected{background:#343438;color:#007aff}
-.app-shell .story-strip{background:#29292c;border-color:#38383b}.app-shell .story-ring{border-color:#007aff}.app-shell .story-add .story-ring{border-color:#8e8e93}
-.app-shell .invite-link{background:#29292c;border-color:#38383b}.app-shell .invite-link b{color:#f7f7f7}.app-shell .invite-link small{color:#8e8e93}
-.app-shell .invite-icon,.app-shell .agent-orb{background:#29292c;border-color:#454549;color:#007aff}
-.app-shell .brand-mark{background:#007aff}.app-shell .brand-mark .logo-front{fill:#1f1f21}.app-shell .brand-mark .logo-back{fill:#f7f7f7}.app-shell .brand-mark circle{fill:#007aff}
-.app-shell .day-divider>span{background:#38383b}.app-shell .day-divider>time{color:#8e8e93}
-.app-shell .header-menu,.app-shell .emoji-picker,.app-shell .reaction-pill{background:#29292c;border-color:#454549;color:#f7f7f7}
-.app-shell .drawer-link,.app-shell .drawer-home{color:#8e8e93}.app-shell .drawer-home.drawer-active{background:#303034;color:#007aff}
+.app-shell.theme-dark{background:#161618;color:#f7f7f7}
+.app-shell.theme-dark .topbar{background:#1f1f21;border-color:#38383b}
+.app-shell.theme-dark .workspace{background:#161618}
+.app-shell.theme-dark .sidebar,.app-shell.theme-dark .chat-panel,.app-shell.theme-dark .chat-scroll,.app-shell.theme-dark .composer-wrap,.app-shell.theme-dark .app-drawer{background:#1f1f21;border-color:#38383b}
+.app-shell.theme-dark .sidebar,.app-shell.theme-dark .chat-panel,.app-shell.theme-dark .app-drawer{box-shadow:0 8px 28px #0003}
+.app-shell.theme-dark .brand-word,.app-shell.theme-dark .sidebar-heading h1,.app-shell.theme-dark .conversation-name,.app-shell.theme-dark .contact-heading>strong,.app-shell.theme-dark .profile-details strong,.app-shell.theme-dark .story-title b{color:#f7f7f7}
+.app-shell.theme-dark .topbar-note,.app-shell.theme-dark .eyebrow,.app-shell.theme-dark .conversation-preview,.app-shell.theme-dark .conversation time,.app-shell.theme-dark .contact-heading>span,.app-shell.theme-dark .header-handle,.app-shell.theme-dark .message-meta>time,.app-shell.theme-dark .composer-hint,.app-shell.theme-dark .private-note,.app-shell.theme-dark .story-title span,.app-shell.theme-dark .story-item small,.app-shell.theme-dark .profile-details small{color:#8e8e93}
+.app-shell.theme-dark .search-box,.app-shell.theme-dark .composer{background:#29292c;border-color:#454549}
+.app-shell.theme-dark .search-box input,.app-shell.theme-dark .composer textarea{color:#f7f7f7}
+.app-shell.theme-dark .search-box input::placeholder,.app-shell.theme-dark .composer textarea::placeholder{color:#8e8e93}
+.app-shell.theme-dark .search-box kbd{background:#333337;border-color:#4a4a4f;color:#b0b0b5}
+.app-shell.theme-dark .filter-tabs,.app-shell.theme-dark .profile-card{border-color:#38383b}
+.app-shell.theme-dark .filter-tab{color:#8e8e93}.app-shell.theme-dark .filter-active{color:#f7f7f7}.app-shell.theme-dark .filter-active:after{background:#007aff}
+.app-shell.theme-dark .conversation:hover{background:#2a2a2d}.app-shell.theme-dark .conversation-active,.app-shell.theme-dark .conversation-active:hover{background:#303034;box-shadow:none!important}
+.app-shell.theme-dark .bubble-theirs{background:#303034;border-color:#303034;color:#f7f7f7}
+.app-shell.theme-dark .bubble-mine{background:#007aff;border-color:#007aff;color:#fff}
+.app-shell.theme-dark .composer{border-radius:15px}.app-shell.theme-dark .composer:focus-within,.app-shell.theme-dark .composer-active{border-color:#007aff;box-shadow:0 0 0 3px #007aff2b}
+.app-shell.theme-dark .composer-attach,.app-shell.theme-dark .emoji-trigger{color:#8e8e93}
+.app-shell.theme-dark .send-button{background:#38383b;color:#8e8e93}.app-shell.theme-dark .send-ready{background:#007aff;color:#fff}
+.app-shell.theme-dark .icon-button{color:#8e8e93}.app-shell.theme-dark .icon-button:hover,.app-shell.theme-dark .icon-selected{background:#343438;color:#007aff}
+.app-shell.theme-dark .story-strip{background:#29292c;border-color:#38383b}.app-shell.theme-dark .story-ring{border-color:#007aff}.app-shell.theme-dark .story-add .story-ring{border-color:#8e8e93}
+.app-shell.theme-dark .invite-link{background:#29292c;border-color:#38383b}.app-shell.theme-dark .invite-link b{color:#f7f7f7}.app-shell.theme-dark .invite-link small{color:#8e8e93}
+.app-shell.theme-dark .invite-icon,.app-shell.theme-dark .agent-orb{background:#29292c;border-color:#454549;color:#007aff}
+.app-shell.theme-dark .brand-mark{background:#007aff}.app-shell.theme-dark .brand-mark .logo-front{fill:#1f1f21}.app-shell.theme-dark .brand-mark .logo-back{fill:#f7f7f7}.app-shell.theme-dark .brand-mark circle{fill:#007aff}
+.app-shell.theme-dark .day-divider>span{background:#38383b}.app-shell.theme-dark .day-divider>time{color:#8e8e93}
+.app-shell.theme-dark .header-menu,.app-shell.theme-dark .emoji-picker,.app-shell.theme-dark .reaction-pill{background:#29292c;border-color:#454549;color:#f7f7f7}
+.app-shell.theme-dark .drawer-link,.app-shell.theme-dark .drawer-home{color:#8e8e93}.app-shell.theme-dark .drawer-home.drawer-active{background:#303034;color:#007aff}
 .status-ticker{display:flex;align-items:center;justify-content:center;gap:9px;min-width:220px;font-style:normal;font-size:13px;font-weight:500;animation:status-arrive .35s ease both}
 .status-pip{width:7px;height:7px;flex:none;border-radius:50%;background:#007aff;box-shadow:0 0 0 4px #007aff1c}
 .status-pip-0{animation:status-pulse 1.3s ease-in-out infinite}
@@ -244,3 +244,33 @@ html,body,button,input,textarea{font-family:-apple-system,BlinkMacSystemFont,"SF
 @keyframes status-arrive{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @keyframes status-pulse{50%{box-shadow:0 0 0 7px #007aff0c}}
 @media(prefers-reduced-motion:reduce){.status-ticker,.status-pip-0{animation:none}}
+
+/* Light mode follows the same iOS system with grouped system surfaces. */
+.app-shell:not(.theme-dark){background:#f2f2f7;color:#1c1c1e}
+.app-shell:not(.theme-dark) .topbar{background:#fff;border-color:#d1d1d6}
+.app-shell:not(.theme-dark) .workspace{background:#f2f2f7}
+.app-shell:not(.theme-dark) .sidebar,.app-shell:not(.theme-dark) .chat-panel,.app-shell:not(.theme-dark) .chat-scroll,.app-shell:not(.theme-dark) .composer-wrap,.app-shell:not(.theme-dark) .app-drawer{background:#fff;border-color:#d1d1d6}
+.app-shell:not(.theme-dark) .brand-word,.app-shell:not(.theme-dark) .sidebar-heading h1,.app-shell:not(.theme-dark) .conversation-name,.app-shell:not(.theme-dark) .contact-heading>strong,.app-shell:not(.theme-dark) .story-title b{color:#1c1c1e}
+.app-shell:not(.theme-dark) .topbar-note,.app-shell:not(.theme-dark) .eyebrow,.app-shell:not(.theme-dark) .conversation-preview,.app-shell:not(.theme-dark) .conversation time,.app-shell:not(.theme-dark) .contact-heading>span,.app-shell:not(.theme-dark) .header-handle,.app-shell:not(.theme-dark) .message-meta>time,.app-shell:not(.theme-dark) .composer-hint,.app-shell:not(.theme-dark) .story-title span,.app-shell:not(.theme-dark) .story-item small{color:#8e8e93}
+.app-shell:not(.theme-dark) .search-box,.app-shell:not(.theme-dark) .composer{background:#f2f2f7;border-color:#c7c7cc}
+.app-shell:not(.theme-dark) .search-box input,.app-shell:not(.theme-dark) .composer textarea{color:#1c1c1e}
+.app-shell:not(.theme-dark) .search-box input::placeholder,.app-shell:not(.theme-dark) .composer textarea::placeholder{color:#8e8e93}
+.app-shell:not(.theme-dark) .conversation-active,.app-shell:not(.theme-dark) .conversation-active:hover{background:#f2f2f7;box-shadow:none!important}
+.app-shell:not(.theme-dark) .bubble-theirs{background:#e9e9eb;border-color:#e9e9eb;color:#1c1c1e}
+.app-shell:not(.theme-dark) .bubble-mine{background:#007aff;border-color:#007aff;color:#fff}
+.app-shell:not(.theme-dark) .composer-attach,.app-shell:not(.theme-dark) .emoji-trigger,.app-shell:not(.theme-dark) .icon-button,.app-shell:not(.theme-dark) .drawer-link,.app-shell:not(.theme-dark) .drawer-home{color:#8e8e93}
+.app-shell:not(.theme-dark) .icon-button:hover,.app-shell:not(.theme-dark) .icon-selected,.app-shell:not(.theme-dark) .drawer-home.drawer-active{background:#e9e9eb;color:#007aff}
+.app-shell:not(.theme-dark) .send-ready{background:#007aff;color:#fff}
+.app-shell:not(.theme-dark) .story-strip{background:#f2f2f7;border-color:#e5e5ea}
+.app-shell:not(.theme-dark) .invite-link{background:#f2f2f7;border-color:#d1d1d6}
+.app-shell:not(.theme-dark) .invite-link b{color:#1c1c1e}.app-shell:not(.theme-dark) .invite-link small{color:#8e8e93}
+.app-shell:not(.theme-dark) .header-menu,.app-shell:not(.theme-dark) .emoji-picker,.app-shell:not(.theme-dark) .reaction-pill{background:#fff;border-color:#d1d1d6;color:#1c1c1e}
+.app-shell:not(.theme-dark) .brand-mark{background:#007aff}.app-shell:not(.theme-dark) .brand-mark .logo-front{fill:#fff}.app-shell:not(.theme-dark) .brand-mark .logo-back{fill:#dbeeff}.app-shell:not(.theme-dark) .brand-mark circle{fill:#007aff}
+
+.composer{border-radius:999px!important}
+
+.composer{align-items:center;min-height:56px;padding:5px 7px 5px 10px;gap:5px}
+.composer-attach,.emoji-trigger{height:38px;width:38px;display:grid;place-items:center;align-self:center;margin:0;flex:none}
+.composer textarea{align-self:center;min-height:38px;max-height:104px;padding:10px 6px 8px;line-height:20px}
+.send-button,.send-ready{width:40px;height:40px;align-self:center;display:grid;place-items:center;margin:0;flex:none;border:0;border-radius:50%;background:#007aff;color:#fff}
+.send-button:hover,.send-ready:hover{background:#0066d6;color:#fff}

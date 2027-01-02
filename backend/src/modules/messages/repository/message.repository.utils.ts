@@ -6,6 +6,11 @@ export type MessageCursor = {
     id: number;
 }
 
+export type MessageCursorRequest = {
+    createdAt: string;
+    id: number;
+}
+
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 

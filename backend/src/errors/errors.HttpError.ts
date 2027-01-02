@@ -23,3 +23,9 @@ export class ConflictError extends AppError {
         super(message, 409)
     }
 }
+
+export class InvalidRequest extends AppError {
+    constructor(message = "invalid request"){
+        super(message, 400)
+    }
+}

@@ -1,7 +1,7 @@
 import { db } from "../../../infrastructure/database/db.index.js";
 import { userMessages } from "../../../infrastructure/database/schemas/db.messages.schema.js";
-import { and, eq, or, desc, lt, sql, isNull, count } from "drizzle-orm";
-import { getMessageVisibilityCondition, MessageCursor } from "./message.repository.utils.js";
+import { and, eq, or, desc, lt, sql, isNull, count, asc } from "drizzle-orm";
+import { getConversationCondition, getMessageVisibilityCondition, MessageCursor } from "./message.repository.utils.js";
 
 //* retrives all the latest messages/conversation for a user to display 
 export async function findConversationsForUser(userId: string, limit: number, cursor?: MessageCursor) {
@@ -79,16 +79,7 @@ export async function findConversationBetweenUsers(userAId: string, userBId: str
     const [message] = await db.select({ id: userMessages.id }).from(userMessages)
         .where(
             and(
-                or(
-                    and(
-                        eq(userMessages.senderId, userAId),
-                        eq(userMessages.receiverId, userBId)
-                    ),
-                    and(
-                        eq(userMessages.senderId, userBId),
-                        eq(userMessages.receiverId, userAId)
-                    )
-                ),
+                getConversationCondition(userAId, userBId),
                 isNull(userMessages.deletedForEveryone)
             )).limit(1);
 
@@ -107,7 +98,6 @@ export async function countUnreadMessages(senderId: string, receiverId: string) 
                 isNull(userMessages.deletedForEveryone)
             )
         )
-
     return result[0]?.totalMessages ?? 0;
 }
 
@@ -141,4 +131,94 @@ export async function countMessagesBetweenUsers(userAId: string, userBId: string
                 )
             ))
     return result[0]?.totalMessages ?? 0;
+}
+
+//* retrieve general information about a 1:1 conversation
+export async function findConversationMetdata(userAId: string, userBId: string){
+    return await db.select({
+        createdAt: userMessages.createdAt,
+    }).from(userMessages)
+        .where(
+            getConversationCondition(userAId, userBId)
+        )
+}
+
+//* get the timestamp of the latest message exchanged between two users
+export async function findConversationLastActivity(userAId: string, userBId: string) {
+    const [result] =  await db.select({
+        lastActivityAt: userMessages.createdAt
+    }).from(userMessages)
+        .where(
+            and(
+                getConversationCondition(userAId, userBId),
+                getMessageVisibilityCondition(userAId)
+            )
+        )
+        .orderBy(
+            desc(userMessages.createdAt),
+            desc(userMessages.id)
+        )
+        .limit(1);
+
+    return result ?? null;
+}
+
+//* get the timestamp of the first message exchanged between two users
+export async function findConversationFirstMessage(userAId: string, userBId: string) {
+    const [result] =  await db.select({
+        firstMessageAt: userMessages.createdAt
+    }).from(userMessages)
+        .where(
+            and(
+                getConversationCondition(userAId, userBId),
+                getMessageVisibilityCondition(userAId)
+            )
+        )
+        .orderBy(
+            asc(userMessages.createdAt),
+            asc(userMessages.id)
+        )
+        .limit(1);
+
+    return result ?? null;
+}
+
+//* retrieve message statistics for a conversation
+export async function findConversationMessageStats(userAId: string, userBId: string){
+    const [stats] = await db.select({
+        totalMessages: count(),
+        messageSentByA: count(
+            sql`CASE WHEN ${userMessages.senderId} = ${userAId}
+            THEN 1 END`
+        ),
+        messageSentByB: count(
+            sql`CASE WHEN ${userMessages.senderId} = ${userBId}
+            THEN 1 END`
+        ),
+        unreadByA: count(
+            sql`CASE
+                WHEN ${userMessages.receiverId} = ${userAId}
+                AND ${userMessages.readAt} IS NULL
+                AND ${userMessages.receiverDeletedAt} IS NULL
+                THEN 1 END-
+            `
+        ),
+        unreadByB: count(
+            sql`CASE
+                WHEN ${userMessages.receiverId} = ${userBId}
+                AND ${userMessages.readAt} IS NULL
+                AND ${userMessages.receiverDeletedAt} IS NULL
+                THEN 1 END-
+            `
+        )
+    })
+    .from(userMessages)
+    .where(
+        and(
+            getConversationCondition(userAId, userBId),
+            isNull(userMessages.deletedForEveryone)
+        )
+    );
+
+    return stats;
 }

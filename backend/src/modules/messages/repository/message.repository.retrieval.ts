@@ -3,10 +3,9 @@ import { userMessages } from "../../../infrastructure/database/schemas/db.messag
 import { and, eq, lt, desc, inArray, ilike, isNull, SQL, gt } from "drizzle-orm";
 import { getMessageVisibilityCondition, getConversationCondition, getSafeLimit, getCursorCondition, paginationMessages, MessageCursor } from "./message.repository.utils.js";
 
-//! message retrieval: retrieve messages 
-//* core rule: userA is a user
-    //* if userA is the sender, retrives messages where senderDeletedAt is NULL and deletedForEveryone is NULL
-    //* if userA is the receiver, retrives messages where receiverDeletedAt is NULL and deletedForEveryone is NULL
+//* Rules:->
+//* if userA is the sender, retrives messages where senderDeletedAt is NULL and deletedForEveryone is NULL
+//* if userA is the receiver, retrives messages where receiverDeletedAt is NULL and deletedForEveryone is NULL
 
 //* find a message irrespective of the user is sender or receiver
 export async function findMessageForParticipant(userId: string, messageId: number) {
@@ -131,7 +130,7 @@ export async function searchMessageBetweenUsers(userAId: string, userBId: string
 }
 
 //! checking idempotency
-// return a message that matches the given clientMessageId and senderId
+//* return a message that matches the given clientMessageId and senderId
 export async function findMessageByClientId(clientMessageId: string, senderId: string) {
     const [message] = await db.select().from(userMessages)
         .where(
@@ -144,6 +143,19 @@ export async function findMessageByClientId(clientMessageId: string, senderId: s
     return message ?? null;
 }
 
+//* return multiple messages with given clientIds and a senderId
+export async function findMessageByClientIds(clientMessageIds: string[], senderId: string){
+    const messages = await db.select().from(userMessages)
+        .where(
+            and(
+                inArray(userMessages.clientMessageId, clientMessageIds),
+                eq(userMessages.senderId, senderId)
+            )
+        );
+    return messages;
+}
+
+//* message before timestamp
 export async function findMessagesBeforeTimestamp(userAId: string, userBId: string, timestamp: Date, limit: number) {
     const safeLimit = getSafeLimit(limit);
 
@@ -165,6 +177,7 @@ export async function findMessagesBeforeTimestamp(userAId: string, userBId: stri
     return paginationMessages(messages, safeLimit);
 }
 
+//* message after timestamp
 export async function findMessagesAfterTimestamp(userAId: string, userBId: string, timestamp: Date, limit: number) {
     const safeLimit = getSafeLimit(limit);
 
@@ -185,3 +198,4 @@ export async function findMessagesAfterTimestamp(userAId: string, userBId: strin
 
     return paginationMessages(messages, safeLimit);
 }
+

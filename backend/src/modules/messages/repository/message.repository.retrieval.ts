@@ -1,5 +1,5 @@
-import { db } from "../../../database/db.index.js";
-import { userMessages } from "../../../database/schemas/db.messages.schema.js";
+import { db } from "../../../infrastructure/database/db.index.js"; 
+import { userMessages } from "../../../infrastructure/database/schemas/db.messages.schema.js"; 
 import { and, eq, lt, desc, inArray, ilike, isNull, SQL, gt } from "drizzle-orm";
 import { getMessageVisibilityCondition, getConversationCondition, getSafeLimit, getCursorCondition, paginationMessages, MessageCursor } from "./message.repository.utils.js";
 

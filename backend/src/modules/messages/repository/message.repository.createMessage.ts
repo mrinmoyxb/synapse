@@ -1,5 +1,5 @@
-import { userMessages } from "../../../database/schemas/db.messages.schema.js";
-import { db } from "../../../database/db.index.js";
+import { userMessages } from "../../../infrastructure/database/schemas/db.messages.schema.js";
+import { db } from "../../../infrastructure/database/db.index.js";
 import { and, eq } from "drizzle-orm";
 import { MessageInput } from "../../../types/types.messages.js";
 import { ConflictError, NotFoundError } from "../../../errors/errors.HttpError.js";

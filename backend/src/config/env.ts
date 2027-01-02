@@ -24,6 +24,15 @@ const EnvSchema = Type.Object({
     HOST: Type.String({minLength: 1, maxLength: 255}),
     DATABASE_URL: Type.String({minLength: 1}),
     // DATABSE_URL_POOLED: Type.String({minLength: 1}),
+    BETTER_AUTH_SECRET: Type.String({
+        minLength: 32
+    }),
+    BETTER_AUTH_URL: Type.String({
+        format: "uri"
+    }),
+    CLIENT_ORIGIN: Type.String({
+        format: "uri"
+    })
 });
 
 type EnvType = Static<typeof EnvSchema>;
@@ -38,5 +47,8 @@ export const env = {
     NODE_ENV: parsedEnv.NODE_ENV ?? "development",
     HOST: parsedEnv.HOST,
     PORT: getPort(),
-    DATABASE_URL: parsedEnv.DATABASE_URL
+    DATABASE_URL: parsedEnv.DATABASE_URL,
+    BETTER_AUTH_SECRET: parsedEnv.BETTER_AUTH_SECRET,
+    BETTER_AUTH_URL: parsedEnv.BETTER_AUTH_URL,
+    CLIENT_ORIGIN: parsedEnv.CLIENT_ORIGIN
 };

@@ -1,4 +1,4 @@
-import { userMessages } from "../../../database/schemas/db.messages.schema.js";
+import { userMessages } from "../../../infrastructure/database/schemas/db.messages.schema.js"; 
 import { and, eq, or, lt, isNull, SQL } from "drizzle-orm";
 
 export type MessageCursor = {
